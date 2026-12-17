@@ -1,5 +1,5 @@
 // Página /entrar: login, criar conta e recuperar a senha do cliente.
-import { sb, configurado, sessaoAtual, destino } from './sessao.js?v=20261217d';
+import { sb, configurado, sessaoAtual, destino } from './sessao.js?v=20261217e';
 
 const $ = (s) => document.querySelector(s);
 const MODOS = ['entrar', 'criar', 'confira', 'esqueci', 'nova'];

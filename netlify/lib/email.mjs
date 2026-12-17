@@ -10,7 +10,7 @@
 export const LOJA = {
   nome: 'LuLu Pets',
   endereco: 'Barreiro, Contagem (MG)',
-  whatsapp: '5531900000000',
+  whatsapp: '5531920077134',
 };
 
 let transporte;

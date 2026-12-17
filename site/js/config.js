@@ -5,8 +5,7 @@ window.LULU = {
   nome: 'LuLu Pets',
 
   // WhatsApp com 55 + DDD + número, só números. Ex.: '5531999998888'
-  // >>> SUPOSIÇÃO: falta o número real (o mesmo do Instagram). <<<
-  whatsapp: '5531900000000',
+  whatsapp: '5531920077134',
 
   instagram: 'lulupetsbalhoetosa',
 
