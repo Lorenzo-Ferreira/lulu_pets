@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · LuLu Pets</title>
+  <meta name="description" content="Entre ou crie sua conta na LuLu Pets para agendar.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261217d">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="container topo__linha">
+      <a class="marca" href="/"><span class="marca__simbolo"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#pata"/></svg></span>LuLu Pets</a>
+      <nav class="menu" aria-label="Principal">
+        <a href="/#precos">Preços</a>
+        <a class="menu__conta" data-conta href="/entrar/">Entrar</a>
+        <a class="botao botao--primario botao--pequeno" href="/agendar/">Agendar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="conta">
+    <div class="container">
+      <div class="conta__caixa">
+        <div class="mensagem mensagem--erro" id="erro-config" role="alert"></div>
+
+        <!-- Entrar -->
+        <section class="etapa" id="modo-entrar" aria-labelledby="t-entrar">
+          <h1 id="t-entrar">Entrar</h1>
+          <p class="conta__intro">Entre para agendar e acompanhar os horários do seu pet.</p>
+          <form id="form-entrar" novalidate>
+            <div class="campo"><label for="e-email">E-mail</label><input type="email" id="e-email" autocomplete="username" required></div>
+            <div class="campo"><label for="e-senha">Senha</label><input type="password" id="e-senha" autocomplete="current-password" required></div>
+            <div class="mensagem mensagem--erro" id="e-erro" role="alert"></div>
+            <button class="botao botao--primario" type="submit" style="width:100%">Entrar</button>
+          </form>
+          <p class="troca"><button class="botao botao--discreto" type="button" data-ir="esqueci">Esqueci minha senha</button></p>
+          <p class="troca">Primeira vez aqui? <button class="botao botao--discreto" type="button" data-ir="criar">Criar conta</button></p>
+        </section>
+
+        <!-- Criar conta -->
+        <section class="etapa escondido" id="modo-criar" aria-labelledby="t-criar">
+          <h1 id="t-criar">Criar conta</h1>
+          <p class="conta__intro">A confirmação e o lembrete de cada agendamento chegam neste e-mail.</p>
+          <form id="form-criar" novalidate>
+            <div class="campo"><label for="c-email">E-mail</label><input type="email" id="c-email" autocomplete="email" required></div>
+            <div class="campo">
+              <label for="c-senha">Crie uma senha</label>
+              <input type="password" id="c-senha" autocomplete="new-password" minlength="8" required aria-describedby="c-dica">
+              <p class="dica" id="c-dica">Pelo menos 8 caracteres.</p>
+            </div>
+            <div class="mensagem mensagem--erro" id="c-erro" role="alert"></div>
+            <button class="botao botao--primario" type="submit" style="width:100%">Criar conta</button>
+          </form>
+          <p class="troca">Já tem conta? <button class="botao botao--discreto" type="button" data-ir="entrar">Entrar</button></p>
+        </section>
+
+        <!-- Confirme o e-mail -->
+        <section class="etapa escondido" id="modo-confira" aria-labelledby="t-confira" tabindex="-1">
+          <h1 id="t-confira">Confira seu e-mail</h1>
+          <p>Mandamos um link para <strong id="confira-email"></strong>. Abra o e-mail e toque no link para ativar a conta. Depois disso, você já cai na página para completar seu cadastro.</p>
+          <p class="conta__intro" style="margin:0">Não chegou em alguns minutos? Olhe a caixa de spam ou promoções.</p>
+          <p class="troca"><button class="botao botao--discreto" type="button" data-ir="entrar">Voltar para o login</button></p>
+        </section>
+
+        <!-- Esqueci a senha -->
+        <section class="etapa escondido" id="modo-esqueci" aria-labelledby="t-esqueci">
+          <h1 id="t-esqueci">Esqueci minha senha</h1>
+          <p class="conta__intro">Informe seu e-mail e mandamos um link para criar uma senha nova.</p>
+          <form id="form-esqueci" novalidate>
+            <div class="campo"><label for="r-email">E-mail</label><input type="email" id="r-email" autocomplete="email" required></div>
+            <div class="mensagem mensagem--erro" id="r-erro" role="alert"></div>
+            <div class="mensagem mensagem--sucesso" id="r-ok" role="status"></div>
+            <button class="botao botao--primario" type="submit" style="width:100%">Mandar o link</button>
+          </form>
+          <p class="troca"><button class="botao botao--discreto" type="button" data-ir="entrar">Voltar para o login</button></p>
+        </section>
+
+        <!-- Nova senha (chega pelo link do e-mail) -->
+        <section class="etapa escondido" id="modo-nova" aria-labelledby="t-nova">
+          <h1 id="t-nova">Crie uma senha nova</h1>
+          <form id="form-nova" novalidate>
+            <div class="campo"><label for="n-senha">Senha nova</label><input type="password" id="n-senha" autocomplete="new-password" minlength="8" required></div>
+            <div class="mensagem mensagem--erro" id="n-erro" role="alert"></div>
+            <button class="botao botao--primario" type="submit" style="width:100%">Salvar senha</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/config.js?v=20261217d"></script>
+  <script src="/js/comum.js?v=20261217d"></script>
+  <script type="module" src="/js/entrar.js?v=20261217d"></script>
+</body>
+</html>

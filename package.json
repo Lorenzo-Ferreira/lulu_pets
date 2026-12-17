@@ -1,0 +1,12 @@
+{
+  "name": "lulupets",
+  "private": true,
+  "type": "module",
+  "description": "Site e agenda online da LuLu Pets",
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.7"
+  }
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cancelar agendamento · LuLu Pets</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261217d">
+</head>
+<body>
+  <header class="topo">
+    <div class="container topo__linha">
+      <a class="marca" href="/"><span class="marca__simbolo"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#pata"/></svg></span>LuLu Pets</a>
+      <nav class="menu" aria-label="Principal">
+        <a class="menu__conta" data-conta href="/entrar/">Entrar</a>
+        <a class="botao botao--secundario botao--pequeno" data-whats href="#">WhatsApp</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="agendar">
+    <div class="container confirmado" style="text-align:left">
+      <h1>Cancelar agendamento</h1>
+      <div class="mensagem mensagem--erro" id="erro" role="alert"></div>
+      <div class="mensagem mensagem--sucesso" id="ok" role="status"></div>
+      <p class="carregando" id="carregando">Buscando seu agendamento...</p>
+
+      <div class="etapa escondido" id="caixa">
+        <dl id="dados"></dl>
+        <p>Tem certeza? O horário fica livre para outra pessoa.</p>
+        <div class="hero__acoes">
+          <button class="botao botao--primario" type="button" id="cancelar">Sim, cancelar</button>
+          <a class="botao botao--secundario" href="/">Não, manter</a>
+        </div>
+      </div>
+      <p id="remarcar" class="escondido"><a class="botao botao--primario" href="/agendar/">Marcar outro horário</a></p>
+    </div>
+  </main>
+
+  <script src="/js/config.js?v=20261217d"></script>
+  <script src="/js/comum.js?v=20261217d"></script>
+  <script>
+  (async function () {
+    const $ = (s) => document.querySelector(s);
+    const token = new URLSearchParams(location.search).get('t') || '';
+    const fim = () => $('#carregando').classList.add('escondido');
+    try {
+      const ag = await util.api(`/api/cancelar?token=${encodeURIComponent(token)}`);
+      fim();
+      const quando = `${util.dataLonga(util.dataDe(ag.inicio))}, às ${util.horaDe(ag.inicio)}`;
+      $('#dados').innerHTML = `
+        <dt>Pet</dt><dd>${util.esc(ag.nome_pet)}</dd>
+        <dt>Serviço</dt><dd>${util.esc(ag.servico_nome)}${ag.adicional_nome ? ' + ' + util.esc(ag.adicional_nome) : ''}</dd>
+        <dt>Quando</dt><dd>${util.esc(quando)}</dd>`;
+      if (ag.status === 'cancelado') {
+        $('#ok').textContent = 'Esse agendamento já está cancelado.';
+        $('#remarcar').classList.remove('escondido');
+        return;
+      }
+      if (new Date(ag.inicio) <= new Date()) {
+        $('#erro').textContent = 'Esse horário já passou.';
+        return;
+      }
+      $('#caixa').classList.remove('escondido');
+      $('#cancelar').addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        try {
+          await util.api('/api/cancelar', { method: 'POST', body: JSON.stringify({ token }) });
+          $('#caixa').classList.add('escondido');
+          $('#ok').textContent = 'Pronto, cancelado. A LuLu Pets já foi avisada.';
+          $('#remarcar').classList.remove('escondido');
+        } catch (err) {
+          $('#erro').textContent = err.message;
+          e.target.disabled = false;
+        }
+      });
+    } catch (err) {
+      fim();
+      $('#erro').textContent = err.message;
+    }
+  })();
+  </script>
+</body>
+</html>

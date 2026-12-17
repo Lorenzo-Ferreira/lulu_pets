@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel · LuLu Pets</title>
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261217d">
+</head>
+<body>
+  <header class="topo">
+    <div class="container topo__linha">
+      <a class="marca" href="/painel/"><span class="marca__simbolo"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#pata"/></svg></span>LuLu Pets <small style="font:600 .875rem var(--fonte-texto);color:var(--texto-suave)">painel</small></a>
+      <nav class="menu" aria-label="Conta">
+        <a href="/" target="_blank" rel="noopener">Ver o site</a>
+        <button class="botao botao--secundario botao--pequeno escondido" id="sair" type="button">
+          <svg class="icone" aria-hidden="true"><use href="/img/icones.svg#sair"/></svg>Sair
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="painel container" id="conteudo">
+    <!-- ============ Login ============ -->
+    <section id="tela-login" class="login etapa escondido" aria-labelledby="t-login">
+      <h1 id="t-login" style="font-size:1.75rem">Entrar no painel</h1>
+      <form id="form-login">
+        <div class="campo"><label for="email">E-mail</label><input type="email" id="email" autocomplete="username" required></div>
+        <div class="campo"><label for="senha">Senha</label><input type="password" id="senha" autocomplete="current-password" required></div>
+        <div class="mensagem mensagem--erro" id="erro-login" role="alert"></div>
+        <button class="botao botao--primario" type="submit" style="width:100%">Entrar</button>
+      </form>
+    </section>
+
+    <p class="carregando" id="tela-carregando">Carregando...</p>
+    <div class="mensagem mensagem--erro escondido" id="erro-config" role="alert"></div>
+
+    <!-- ============ Painel ============ -->
+    <div id="tela-painel" class="escondido">
+      <div class="abas" role="tablist" aria-label="Seções do painel">
+        <button role="tab" id="aba-agenda" aria-controls="p-agenda" aria-selected="true">
+          <svg class="icone" aria-hidden="true"><use href="/img/icones.svg#calendario"/></svg>Agenda</button>
+        <button role="tab" id="aba-avisos" aria-controls="p-avisos" aria-selected="false" tabindex="-1">
+          <svg class="icone" aria-hidden="true"><use href="/img/icones.svg#sino"/></svg>Avisos <span class="contador" id="contador-avisos"></span></button>
+        <button role="tab" id="aba-horarios" aria-controls="p-horarios" aria-selected="false" tabindex="-1">
+          <svg class="icone" aria-hidden="true"><use href="/img/icones.svg#relogio"/></svg>Horários</button>
+        <button role="tab" id="aba-precos" aria-controls="p-precos" aria-selected="false" tabindex="-1">
+          <svg class="icone" aria-hidden="true"><use href="/img/icones.svg#tesoura"/></svg><span class="so-grande">Serviços e preços</span><span class="so-pequeno">Preços</span></button>
+      </div>
+
+      <!-- Agenda -->
+      <section role="tabpanel" id="p-agenda" aria-labelledby="aba-agenda">
+        <div class="barra barra--agenda">
+          <button class="botao-icone" type="button" id="dia-anterior" aria-label="Dia anterior"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#esquerda"/></svg></button>
+          <h2 id="titulo-dia" aria-live="polite">Hoje</h2>
+          <button class="botao-icone" type="button" id="dia-seguinte" aria-label="Dia seguinte"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#direita"/></svg></button>
+          <label class="visualmente-oculto" for="escolher-dia">Escolher dia</label>
+          <input type="date" id="escolher-dia">
+          <button class="botao botao--secundario botao--pequeno" type="button" id="ir-hoje">Hoje</button>
+          <button class="botao botao--primario botao--pequeno" type="button" id="novo">
+            <svg class="icone" aria-hidden="true"><use href="/img/icones.svg#mais"/></svg>Novo agendamento</button>
+        </div>
+        <label class="caixa-check" style="margin-bottom:var(--e4)"><input type="checkbox" id="mostrar-cancelados"> Mostrar cancelados</label>
+        <div class="mensagem mensagem--erro" id="erro-agenda" role="alert"></div>
+        <ul class="agenda-lista" id="lista-agenda"></ul>
+        <p class="total-dia" id="total-dia"></p>
+      </section>
+
+      <!-- Avisos -->
+      <section role="tabpanel" id="p-avisos" aria-labelledby="aba-avisos" class="escondido">
+        <div class="barra">
+          <h2>Avisos</h2>
+          <button class="botao botao--secundario botao--pequeno" type="button" id="marcar-lidos">Marcar todos como lidos</button>
+        </div>
+        <div id="lista-avisos" class="etapa" style="padding:0;overflow:hidden"></div>
+      </section>
+
+      <!-- Horários -->
+      <section role="tabpanel" id="p-horarios" aria-labelledby="aba-horarios" class="escondido">
+        <h2>Horário de funcionamento</h2>
+        <p style="color:var(--texto-suave)">O site só oferece horários dentro destes períodos. O último horário oferecido é o que termina até a hora de fechar.</p>
+        <form id="form-horario">
+          <div class="rolavel">
+            <table class="tabela">
+              <thead><tr><th>Dia</th><th>Atende?</th><th>Abre</th><th>Fecha</th></tr></thead>
+              <tbody id="linhas-horario"></tbody>
+            </table>
+          </div>
+          <h3 style="margin-top:var(--e6)">Ajustes da agenda</h3>
+          <div class="grade-2">
+            <div class="campo"><label for="cfg-intervalo">De quanto em quanto tempo oferecer horários</label>
+              <select id="cfg-intervalo"><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="60">1 hora</option></select></div>
+            <div class="campo"><label for="cfg-antecedencia">Antecedência mínima (minutos)</label>
+              <input type="number" id="cfg-antecedencia" min="0" max="2880" step="15">
+              <p class="dica">Ex.: 60 = ninguém marca para daqui a menos de 1 hora.</p></div>
+            <div class="campo"><label for="cfg-dias">Até quantos dias à frente pode marcar</label>
+              <input type="number" id="cfg-dias" min="1" max="120"></div>
+          </div>
+          <div class="mensagem" id="msg-horario" role="status"></div>
+          <button class="botao botao--primario" type="submit">Salvar horários</button>
+        </form>
+
+        <h2 style="margin-top:var(--e8)">Folgas e bloqueios</h2>
+        <p style="color:var(--texto-suave)">Feriado, folga, consulta médica... Nesses horários o site não deixa ninguém marcar.</p>
+        <form id="form-bloqueio" class="etapa">
+          <div class="grade-2">
+            <div class="campo"><label for="bl-data">Dia</label><input type="date" id="bl-data" required></div>
+            <div class="campo"><label for="bl-motivo">Motivo (só você vê)</label><input type="text" id="bl-motivo" maxlength="80" placeholder="Feriado"></div>
+          </div>
+          <label class="caixa-check" style="margin-bottom:var(--e4)"><input type="checkbox" id="bl-dia-todo" checked> O dia todo</label>
+          <div class="grade-2 escondido" id="bl-horas">
+            <div class="campo"><label for="bl-inicio">Das</label><input type="time" id="bl-inicio" step="300"></div>
+            <div class="campo"><label for="bl-fim">Até</label><input type="time" id="bl-fim" step="300"></div>
+          </div>
+          <div class="mensagem" id="msg-bloqueio" role="status"></div>
+          <button class="botao botao--primario" type="submit">Bloquear</button>
+        </form>
+        <ul class="agenda-lista" id="lista-bloqueios"></ul>
+      </section>
+
+      <!-- Serviços e preços -->
+      <section role="tabpanel" id="p-precos" aria-labelledby="aba-precos" class="escondido">
+        <h2>Serviços e preços</h2>
+        <p style="color:var(--texto-suave)">O que você mudar aqui aparece no site na hora (pode levar até 1 minuto).</p>
+        <div class="mensagem" id="msg-precos" role="status"></div>
+        <div class="rolavel">
+          <table class="tabela">
+            <thead><tr><th>Serviço</th><th>Descrição</th><th>Preço (R$)</th><th>Duração (min)</th><th>No site?</th><th></th></tr></thead>
+            <tbody id="linhas-precos"></tbody>
+          </table>
+        </div>
+        <p style="color:var(--texto-suave);font-size:.875rem;margin:var(--e3) 0 0">Duração em minutos: 1h = 60, 1h30 = 90, 2h = 120, 2h30 = 150.</p>
+
+        <form class="etapa" id="form-servico" style="margin-top:var(--e6)" novalidate>
+          <h3 style="margin-top:0">Adicionar serviço</h3>
+          <p style="color:var(--texto-suave);margin-top:0">Ele aparece no site e no agendamento assim que você salvar.</p>
+          <div class="grade-2">
+            <div class="campo"><label for="s-especie">Para</label>
+              <select id="s-especie" required><option value="cao">Cães</option><option value="gato">Gatos</option></select></div>
+            <div class="campo"><label for="s-nome">Nome do serviço</label><input type="text" id="s-nome" maxlength="60" placeholder="Ex.: Hidratação" required></div>
+          </div>
+          <div class="campo"><label for="s-desc">Descrição <span style="font-weight:600;color:var(--texto-suave)">(opcional)</span></label><input type="text" id="s-desc" maxlength="200" placeholder="Ex.: Deixa o pelo macio e brilhante."></div>
+          <div class="grade-2">
+            <div class="campo"><label for="s-preco">Preço (R$)</label><input type="number" id="s-preco" min="0" step="0.01" inputmode="decimal" required></div>
+            <div class="campo"><label for="s-dur">Quanto tempo leva (min)</label><input type="number" id="s-dur" min="15" max="480" step="5" value="60" inputmode="numeric" required></div>
+          </div>
+          <div class="mensagem" id="msg-servico" role="status"></div>
+          <button class="botao botao--primario" type="submit" id="s-salvar">Adicionar serviço</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- Janela: novo agendamento -->
+  <dialog class="janela" id="janela-novo" aria-labelledby="t-novo">
+    <form id="form-novo" method="dialog">
+      <h2 id="t-novo" style="font-size:1.5rem">Novo agendamento</h2>
+      <div class="campo"><label for="n-servico">Serviço</label><select id="n-servico" required></select></div>
+      <label class="caixa-check escondido" id="n-adicional-caixa" style="margin-bottom:var(--e4)"><input type="checkbox" id="n-adicional"> <span id="n-adicional-nome"></span></label>
+      <div class="grade-2">
+        <div class="campo"><label for="n-data">Dia</label><input type="date" id="n-data" required></div>
+        <div class="campo"><label for="n-hora">Hora</label><input type="time" id="n-hora" step="300" required></div>
+      </div>
+      <p class="dica" id="n-livres" style="margin:-8px 0 var(--e4);color:var(--texto-suave);font-size:.875rem"></p>
+      <div class="grade-2">
+        <div class="campo"><label for="n-nome">Tutor</label><input type="text" id="n-nome" maxlength="80" required></div>
+        <div class="campo"><label for="n-pet">Pet</label><input type="text" id="n-pet" maxlength="60" required></div>
+      </div>
+      <div class="campo"><label for="n-tel">WhatsApp com DDD</label><input type="tel" id="n-tel" inputmode="tel" required></div>
+      <div class="campo"><label for="n-email">E-mail do cliente <span style="font-weight:600;color:var(--texto-suave)">(opcional)</span></label><input type="email" id="n-email" maxlength="120" autocomplete="off" aria-describedby="n-email-dica"><p class="dica" id="n-email-dica">Se preencher, o cliente recebe a confirmação e o lembrete por e-mail.</p></div>
+      <div class="campo"><label for="n-obs">Observação</label><input type="text" id="n-obs" maxlength="500"></div>
+      <div class="mensagem mensagem--erro" id="n-erro" role="alert"></div>
+      <div class="hero__acoes" style="margin-top:0">
+        <button class="botao botao--primario" type="submit" id="n-salvar">Agendar</button>
+        <button class="botao botao--secundario" type="button" id="n-fechar">Fechar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/config.js?v=20261217d"></script>
+  <script src="/js/comum.js?v=20261217d"></script>
+  <script type="module" src="/js/painel.js?v=20261217d"></script>
+</body>
+</html>

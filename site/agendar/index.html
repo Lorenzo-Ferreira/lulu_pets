@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agendar horário · LuLu Pets</title>
+  <meta name="description" content="Escolha o serviço, o dia e um horário livre para o banho do seu pet na LuLu Pets.">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261217d">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="container topo__linha">
+      <a class="marca" href="/"><span class="marca__simbolo"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#pata"/></svg></span>LuLu Pets</a>
+      <nav class="menu" aria-label="Principal">
+        <a href="/#precos">Preços</a>
+        <a class="menu__conta" data-conta href="/entrar/">Entrar</a>
+        <a class="botao botao--secundario botao--pequeno" data-whats href="#">WhatsApp</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="agendar">
+    <div class="container">
+      <!-- ============ Formulário ============ -->
+      <div id="tela-form">
+        <h1>Agendar horário</h1>
+        <p class="hero__texto" style="max-width:52ch">Escolha o serviço, o dia e um horário livre. O agendamento fica confirmado na hora.</p>
+        <div class="mensagem mensagem--erro" id="erro-geral" role="alert"></div>
+
+        <!-- Sem login: convite para entrar ou criar conta -->
+        <section class="etapa escondido" id="tela-entrar" aria-labelledby="t-entrar" style="max-width:560px">
+          <h2 id="t-entrar">Entre para agendar</h2>
+          <p>Na primeira vez você cria uma conta com seu e-mail. A confirmação e um lembrete antes do horário chegam por lá.</p>
+          <div class="hero__acoes" style="margin-top:var(--e5)">
+            <a class="botao botao--primario" id="link-criar" href="/entrar/?modo=criar">Criar conta</a>
+            <a class="botao botao--secundario" id="link-entrar" href="/entrar/">Já tenho conta</a>
+          </div>
+        </section>
+
+        <div class="agendar__grade escondido" id="grade">
+          <form id="form" novalidate>
+            <section class="etapa" aria-labelledby="t1">
+              <h2 id="t1"><span class="num">1</span>Seu pet é</h2>
+              <div class="chips chips--grandes" role="radiogroup" aria-labelledby="t1">
+                <label class="chip"><input type="radio" name="especie" value="cao"><span>Cão</span></label>
+                <label class="chip"><input type="radio" name="especie" value="gato"><span>Gato</span></label>
+              </div>
+            </section>
+
+            <section class="etapa" aria-labelledby="t2" id="etapa-servico" inert>
+              <h2 id="t2"><span class="num">2</span>Serviço</h2>
+              <div class="chips chips--grandes" role="radiogroup" aria-labelledby="t2" id="lista-servicos">
+                <p class="vazio">Escolha cão ou gato primeiro.</p>
+              </div>
+              <div id="caixa-adicional" class="escondido" style="margin-top:var(--e5)"></div>
+              <p class="dica" style="margin:var(--e4) 0 0;color:var(--texto-suave);font-size:.9375rem">Preços para raças pequenas. Porte médio ou grande? <a data-whats="Olá! Queria saber o preço para um pet de porte maior." href="#">Pergunte no WhatsApp</a>.</p>
+            </section>
+
+            <section class="etapa" aria-labelledby="t3" id="etapa-dia" inert>
+              <h2 id="t3"><span class="num">3</span>Dia</h2>
+              <div class="dias chips" role="radiogroup" aria-labelledby="t3" id="lista-dias"></div>
+            </section>
+
+            <section class="etapa" aria-labelledby="t4" id="etapa-hora" inert>
+              <h2 id="t4"><span class="num">4</span>Horário</h2>
+              <div class="chips chips--horas" role="radiogroup" aria-labelledby="t4" id="lista-horas" aria-live="polite">
+                <p class="vazio">Escolha o serviço e o dia.</p>
+              </div>
+            </section>
+
+            <section class="etapa" aria-labelledby="t5" id="etapa-dados" inert>
+              <h2 id="t5"><span class="num">5</span>Seus dados</h2>
+              <div class="perfil-resumo">
+                <div>
+                  <p style="font-weight:800" id="p-nome"></p>
+                  <p class="suave" id="p-tel"></p>
+                  <p class="suave" id="p-email"></p>
+                </div>
+                <a class="botao botao--secundario botao--pequeno" id="p-editar" href="/conta/?editar=1">Editar</a>
+              </div>
+              <div class="campo">
+                <label for="pet">Nome do pet</label>
+                <input type="text" id="pet" name="pet" maxlength="60" required>
+              </div>
+              <div class="campo">
+                <label for="observacao">Algo que a gente deva saber? <span style="font-weight:600;color:var(--texto-suave)">(opcional)</span></label>
+                <textarea id="observacao" name="observacao" maxlength="500" placeholder="Raça, se é bravinho, alergia..."></textarea>
+              </div>
+              <!-- Campo-armadilha para robôs de spam: fica invisível para pessoas. -->
+              <div class="visualmente-oculto" aria-hidden="true">
+                <label for="site">Não preencha</label>
+                <input type="text" id="site" name="site" tabindex="-1" autocomplete="off">
+              </div>
+              <div class="mensagem mensagem--erro" id="erro-form" role="alert"></div>
+              <button class="botao botao--primario" type="submit" id="botao-enviar" style="width:100%">Confirmar agendamento</button>
+            </section>
+          </form>
+
+          <aside class="etapa resumo" aria-labelledby="t-resumo">
+            <h2 id="t-resumo" style="font-size:1.25rem">Resumo</h2>
+            <dl>
+              <div><dt>Serviço</dt><dd id="r-servico">—</dd></div>
+              <div><dt>Duração</dt><dd id="r-duracao">—</dd></div>
+              <div><dt>Quando</dt><dd id="r-quando">—</dd></div>
+              <div class="resumo__total"><dt>Total</dt><dd id="r-total">—</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ============ Confirmação ============ -->
+      <div id="tela-ok" class="confirmado escondido" tabindex="-1">
+        <svg class="icone icone--grande" aria-hidden="true"><use href="/img/icones.svg#check"/></svg>
+        <h1>Agendado!</h1>
+        <p class="hero__texto" style="margin-inline:auto" id="ok-frase"></p>
+        <div class="etapa" style="text-align:left">
+          <dl id="ok-dados"></dl>
+          <p style="font-weight:800;margin-bottom:var(--e2)">Confirmação enviada</p>
+          <p style="color:var(--texto-suave);font-size:.9375rem;margin:0">Mandamos os detalhes para <strong id="ok-email"></strong>. Você também recebe um lembrete por e-mail antes do horário. Precisa desmarcar? É só entrar em <a href="/conta/">Minha conta</a>.</p>
+        </div>
+        <div class="hero__acoes" style="justify-content:center">
+          <a class="botao botao--primario" id="ok-whats" href="#" target="_blank" rel="noopener">Mandar o comprovante no WhatsApp</a>
+          <a class="botao botao--secundario" href="/conta/">Ver meus horários</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/config.js?v=20261217d"></script>
+  <script src="/js/comum.js?v=20261217d"></script>
+  <script type="module" src="/js/agendar.js?v=20261217d"></script>
+</body>
+</html>

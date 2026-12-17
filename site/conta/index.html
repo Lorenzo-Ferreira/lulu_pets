@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minha conta · LuLu Pets</title>
+  <meta name="description" content="Seus agendamentos na LuLu Pets.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261217d">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="container topo__linha">
+      <a class="marca" href="/"><span class="marca__simbolo"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#pata"/></svg></span>LuLu Pets</a>
+      <nav class="menu" aria-label="Principal">
+        <a href="/#precos">Preços</a>
+        <a class="menu__conta" data-conta href="/entrar/">Entrar</a>
+        <a class="botao botao--primario botao--pequeno" href="/agendar/">Agendar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="conta">
+    <div class="container">
+      <p class="carregando" id="carregando">Carregando...</p>
+      <div class="mensagem mensagem--erro" id="erro-geral" role="alert"></div>
+
+      <!-- Cadastro: aparece no primeiro acesso ou ao editar -->
+      <section class="etapa conta__caixa escondido" id="tela-perfil" aria-labelledby="t-perfil">
+        <h1 id="t-perfil">Complete seu cadastro</h1>
+        <p class="conta__intro" id="perfil-intro">Só na primeira vez. Depois, é só escolher o horário.</p>
+        <form id="form-perfil" novalidate>
+          <div class="campo"><label for="p-nome">Seu nome</label><input type="text" id="p-nome" autocomplete="name" maxlength="80" required></div>
+          <div class="campo">
+            <label for="p-tel">WhatsApp com DDD</label>
+            <input type="tel" id="p-tel" autocomplete="tel-national" inputmode="tel" placeholder="(31) 99999-9999" maxlength="16" required aria-describedby="p-tel-dica">
+            <p class="dica" id="p-tel-dica">A LuLu Pets usa esse número só para falar sobre os agendamentos.</p>
+          </div>
+          <div class="campo"><label for="p-pet">Nome do pet <span style="font-weight:600;color:var(--texto-suave)">(opcional)</span></label><input type="text" id="p-pet" maxlength="60"></div>
+          <p class="dica" style="color:var(--texto-suave);font-size:.9375rem;margin:0 0 var(--e5)">Avisos por e-mail para: <strong id="p-email"></strong></p>
+          <div class="mensagem mensagem--erro" id="p-erro" role="alert"></div>
+          <button class="botao botao--primario" type="submit" id="p-salvar" style="width:100%">Salvar</button>
+          <p class="troca escondido" id="p-cancelar-caixa"><button class="botao botao--discreto" type="button" id="p-cancelar">Voltar sem salvar</button></p>
+        </form>
+      </section>
+
+      <!-- Área do cliente -->
+      <div class="conta__larga escondido" id="tela-conta">
+        <div class="conta__topo">
+          <h1 id="ola">Olá!</h1>
+          <a class="botao botao--primario" href="/agendar/">Agendar horário</a>
+        </div>
+
+        <section class="etapa" aria-labelledby="t-proximos">
+          <h2 id="t-proximos">Próximos horários</h2>
+          <div class="mensagem mensagem--erro" id="ag-erro" role="alert"></div>
+          <ul class="lista-ag" id="proximos"></ul>
+        </section>
+
+        <section class="etapa" aria-labelledby="t-dados">
+          <h2 id="t-dados">Seus dados</h2>
+          <div class="perfil-resumo">
+            <div>
+              <p style="font-weight:800" id="d-nome"></p>
+              <p class="suave" id="d-tel"></p>
+              <p class="suave" id="d-email"></p>
+            </div>
+            <button class="botao botao--secundario botao--pequeno" type="button" id="editar">Editar</button>
+          </div>
+          <button class="botao botao--discreto" type="button" id="sair">Sair da conta</button>
+        </section>
+
+        <section class="etapa escondido" id="caixa-historico" aria-labelledby="t-historico">
+          <h2 id="t-historico">Histórico</h2>
+          <ul class="lista-ag" id="historico"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/config.js?v=20261217d"></script>
+  <script src="/js/comum.js?v=20261217d"></script>
+  <script type="module" src="/js/conta.js?v=20261217d"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+Coloque aqui as fotos do site (formato .jpg), com estes nomes:
+
+capa.jpg              foto grande do topo (de preferência em pé, 4:5)
+cao_banho.jpg         cartão "Banho" de cães
+cao_banho_tosa.jpg    cartão "Banho e tosa" de cães
+gato_banho.jpg        cartão "Banho" de gatos
+galeria-1.jpg ... galeria-6.jpg   fotos da galeria "Quem já passou por aqui"
+
+Foto que faltar aparece como um quadro azul com uma patinha.
+Dica: fotos com até 1600px de largura deixam o site rápido.

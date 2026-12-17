@@ -1,0 +1,12 @@
+# Senhas e chaves: nunca vão para o GitHub
+.env
+.env.*
+!.env.exemplo
+
+# Gerados no computador
+node_modules/
+.netlify/
+
+# Fotos antigas, sem uso no site
+site/img/fotos/galeria-*.jpg
+site/img/fotos/dona-*.jpg
