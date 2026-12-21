@@ -1,5 +1,5 @@
 // Página /conta: cadastro do cliente e seus agendamentos.
-import { sb, configurado, sessaoAtual, apiLogado, destino, linkEntrar } from './sessao.js?v=20261221d';
+import { sb, configurado, sessaoAtual, apiLogado, destino, linkEntrar } from './sessao.js?v=20261221e';
 
 const $ = (s) => document.querySelector(s);
 const mostrar = (el, sim = true) => el.classList.toggle('escondido', !sim);

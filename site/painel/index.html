@@ -13,7 +13,7 @@
   <link rel="manifest" href="/painel/app.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="LuLu Painel">
-  <link rel="stylesheet" href="/css/estilos.css?v=20261221d">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261221e">
 </head>
 <body>
   <header class="topo">
@@ -251,7 +251,7 @@
       <h2 id="t-gasto" style="font-size:1.5rem">Anotar gasto</h2>
       <div class="campo"><label for="g-categoria">O que foi</label><select id="g-categoria"></select></div>
       <div class="grade-2">
-        <div class="campo"><label for="g-valor">Quanto custou (R$)</label><input type="text" id="g-valor" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+        <div class="campo"><label for="g-valor">Quanto custou (R$)</label><input type="text" id="g-valor" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="0,00"></div>
         <div class="campo"><label for="g-data">Dia da compra</label><input type="date" id="g-data"></div>
       </div>
       <div class="campo"><label for="g-descricao">Detalhe <span style="font-weight:600;color:var(--texto-suave)">(opcional)</span></label><input type="text" id="g-descricao" maxlength="120" placeholder="Ex.: galão de 5 litros"></div>
@@ -263,9 +263,9 @@
     </form>
   </dialog>
 
-  <script src="/js/config.js?v=20261221d"></script>
-  <script src="/js/comum.js?v=20261221d"></script>
-  <script src="/js/menu-conta.js?v=20261221d"></script>
-  <script type="module" src="/js/painel.js?v=20261221d"></script>
+  <script src="/js/config.js?v=20261221e"></script>
+  <script src="/js/comum.js?v=20261221e"></script>
+  <script src="/js/menu-conta.js?v=20261221e"></script>
+  <script type="module" src="/js/painel.js?v=20261221e"></script>
 </body>
 </html>

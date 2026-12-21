@@ -45,6 +45,13 @@ export function lerValor(texto) {
   return /^\d+(\.\d{1,2})?$/.test(t) ? Number(t) : NaN;
 }
 
+// Máscara de dinheiro: os números entram pelos centavos, como em app de banco.
+// Digitar 5500 mostra 55,00; 123456 mostra 1.234,56.
+export function mascaraDinheiro(texto) {
+  const n = String(texto).replace(/\D/g, '').replace(/^0+/, '').slice(0, 9);
+  return n ? (Number(n) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '';
+}
+
 // Barra deitada com nome e valor escritos (a cor nunca é a única pista).
 const barra = (nome, valorTexto, parte, cor, detalhe = '') => `
   <li class="barra-h">
@@ -201,12 +208,13 @@ export function iniciarFinanceiro(sb, traduz) {
     editando = g?.id ?? null;
     $('#t-gasto').textContent = g ? 'Editar gasto' : 'Anotar gasto';
     $('#g-categoria').value = g?.categoria || 'shampoo';
-    $('#g-valor').value = g ? Number(g.valor).toFixed(2).replace('.', ',') : '';
+    $('#g-valor').value = g ? mascaraDinheiro(Number(g.valor).toFixed(2)) : '';
     $('#g-data').value = g?.data || util.hojeISO();
     $('#g-descricao').value = g?.descricao || '';
     $('#g-erro').textContent = '';
     janela.showModal();
   }
+  $('#g-valor').addEventListener('input', (e) => { e.target.value = mascaraDinheiro(e.target.value); $('#g-erro').textContent = ''; });
   $('#g-novo').addEventListener('click', () => abrirGasto());
   $('#g-fechar').addEventListener('click', () => janela.close());
 

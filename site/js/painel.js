@@ -3,8 +3,8 @@
 // ver e mudar o quê estão no banco (supabase/schema.sql).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-import { iniciarFinanceiro } from './financeiro.js?v=20261221d';
-import { oferecerAtalho } from './atalho.js?v=20261221d';
+import { iniciarFinanceiro } from './financeiro.js?v=20261221e';
+import { oferecerAtalho } from './atalho.js?v=20261221e';
 
 const L = window.LULU;
 const $ = (s) => document.querySelector(s);

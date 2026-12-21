@@ -2,7 +2,7 @@
 // Fora da conta: Entrar e Cadastre-se. Dentro: quem está logado e como sair.
 // Só mostra o que está guardado neste aparelho; quem libera acesso é o banco.
 (function () {
-  const VERSAO = '20261221d';
+  const VERSAO = '20261221e';
   const ler = (chave) => { try { return JSON.parse(localStorage.getItem(chave)); } catch { return null; } };
   const chaveSessao = () => {
     try { return Object.keys(localStorage).find((k) => /^sb-.+-auth-token$/.test(k)); } catch { return undefined; }
