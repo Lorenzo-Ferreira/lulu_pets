@@ -8,25 +8,27 @@
   <meta property="og:title" content="LuLu Pets · Banho e tosa no Barreiro">
   <meta property="og:description" content="Veja os preços e agende o banho do seu pet pelo site.">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#FFFFFF">
-  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/estilos.css?v=20261217e">
+  <meta property="og:image" content="https://lulupets.netlify.app/img/compartilhar.jpg">
+  <meta name="theme-color" content="#5B2BD0">
+  <link rel="icon" href="/img/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/icone-180.png">
+  <link rel="preload" href="/fontes/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fontes/rubik.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="/img/recortes/capa.webp" imagesrcset="/img/recortes/capa-p.webp 560w, /img/recortes/capa.webp 900w" imagesizes="(max-width: 900px) 78vw, 540px" type="image/webp">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261221d">
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
   <header class="topo">
     <div class="container topo__linha">
-      <a class="marca" href="/"><span class="marca__simbolo"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#pata"/></svg></span>LuLu Pets</a>
+      <a class="marca" href="/"><img src="/img/logo.svg" width="2480" height="1155" alt="LuLu Pets"></a>
       <nav class="menu" aria-label="Principal">
         <a href="#servicos">Serviços</a>
         <a href="#como-funciona">Como funciona</a>
         <a href="#onde">Onde estamos</a>
-        <a class="menu__conta" data-conta href="/entrar/">Entrar</a>
         <a class="botao botao--primario botao--pequeno" href="/agendar/">Agendar</a>
+        <div class="conta-menu" data-conta><a href="/entrar/">Entrar</a></div>
       </nav>
     </div>
   </header>
@@ -51,22 +53,30 @@
         </div>
 
         <div class="hero__visual">
-          <!-- Foto principal: salve como site/img/fotos/capa.jpg -->
-          <div class="foto hero__foto"><div class="foto__vazio"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#pata"/></svg>Foto de capa</div><img src="/img/fotos/capa.jpg?v=golden" alt="Cachorro sorrindo" fetchpriority="high" onerror="this.remove()"></div>
+          <!-- Recorte principal: site/img/recortes/capa.webp (e capa-p.webp, menor, para celular) -->
+          <span class="hero__sol" aria-hidden="true"></span>
+          <svg class="rabiscos" viewBox="0 0 600 600" aria-hidden="true">
+            <path class="r-rosa" d="M62 190c-22-34-62-6-40 28 12 18 34 26 50 40 8-20 26-38 26-60 0-36-40-38-36-8z"/>
+            <path class="r-turquesa" d="M520 60c22-14 44-8 58 12M508 92c20-4 38 2 48 16M540 26c18-8 34-6 48 4"/>
+            <path class="r-laranja" d="M20 400c18-22 30-20 28 2s10 22 26 0 28-18 26 2"/>
+            <path class="r-rosa" d="M556 500l10 22 24 4-18 16 4 24-20-12-22 12 6-24-18-18 24-2z"/>
+          </svg>
+          <img class="hero__pet" src="/img/recortes/capa.webp" srcset="/img/recortes/capa-p.webp 560w, /img/recortes/capa.webp 900w" sizes="(max-width: 900px) 78vw, 540px" width="900" height="1144" alt="Cachorro de orelhas para o alto lambendo o focinho" fetchpriority="high">
+          <span class="bolha bolha--1" aria-hidden="true"></span><span class="bolha bolha--2" aria-hidden="true"></span><span class="bolha bolha--3" aria-hidden="true"></span><span class="bolha bolha--4" aria-hidden="true"></span><span class="bolha bolha--5" aria-hidden="true"></span>
           <div class="hero__flutuante hero__flutuante--horario" id="proximo-horario" hidden>
             <span class="bolinha"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#calendario"/></svg></span>
             <span><small>Próximo horário livre</small><strong id="proximo-horario-texto"></strong></span>
           </div>
           <div class="hero__flutuante hero__flutuante--preco">
-            <span class="bolinha"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#gota"/></svg></span>
             <span><small>Banho a partir de</small><strong id="preco-minimo">R$ 50,00</strong></span>
           </div>
         </div>
       </div>
+      <div class="espuma espuma--hero" aria-hidden="true"></div>
     </section>
 
     <!-- ============ Serviços e preços ============ -->
-    <section class="secao secao--azul" id="servicos" aria-labelledby="titulo-servicos">
+    <section class="secao secao--servicos" id="servicos" aria-labelledby="titulo-servicos">
       <div class="container">
         <div class="secao__cabeca">
           <h2 id="titulo-servicos">Serviços e preços</h2>
@@ -74,33 +84,33 @@
         </div>
 
         <!-- Os cartões são atualizados sozinhos com os preços do painel.
-             As fotos ficam em site/img/fotos/ com o nome do serviço (ex.: cao_banho.jpg). -->
+             As fotos recortadas ficam em site/img/recortes/ (veja RECORTES em js/inicio.js). -->
         <div class="servicos" id="lista-servicos">
-          <article class="servico">
-            <div class="foto"><div class="foto__vazio"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#pata"/></svg>Foto</div><img src="/img/fotos/cao_banho.jpg?v=2" alt="Cachorro tomando banho" loading="lazy" onerror="this.remove()"></div>
+          <article class="servico servico--laranja">
+            <img class="servico__pet" src="/img/recortes/corgi.webp" alt="Filhote de orelhas grandes" loading="lazy">
             <div class="servico__corpo">
               <span class="servico__especie"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#cao"/></svg>Cães</span>
               <h3>Banho</h3>
               <p class="servico__desc">Raças pequenas.</p>
-              <div class="servico__rodape"><span class="servico__preco">R$ 50,00</span><a class="botao botao--secundario botao--pequeno" href="/agendar/?servico=cao_banho">Agendar</a></div>
+              <div class="servico__rodape"><span class="servico__preco">R$ 50,00</span><a class="botao botao--escuro botao--pequeno" href="/agendar/?servico=cao_banho">Agendar</a></div>
             </div>
           </article>
-          <article class="servico">
-            <div class="foto"><div class="foto__vazio"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#pata"/></svg>Foto</div><img src="/img/fotos/cao_banho_tosa.jpg?v=2" alt="Cachorro depois da tosa" loading="lazy" onerror="this.remove()"></div>
+          <article class="servico servico--rosa">
+            <img class="servico__pet" src="/img/recortes/terrier.webp" alt="Cachorro olhando para a frente" loading="lazy">
             <div class="servico__corpo">
               <span class="servico__especie"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#cao"/></svg>Cães</span>
               <h3>Banho e tosa</h3>
               <p class="servico__desc">Raças pequenas. Inclui tosa higiênica, limpeza de ouvido e corte das unhas.</p>
-              <div class="servico__rodape"><span class="servico__preco">R$ 100,00</span><a class="botao botao--secundario botao--pequeno" href="/agendar/?servico=cao_banho_tosa">Agendar</a></div>
+              <div class="servico__rodape"><span class="servico__preco">R$ 100,00</span><a class="botao botao--escuro botao--pequeno" href="/agendar/?servico=cao_banho_tosa">Agendar</a></div>
             </div>
           </article>
-          <article class="servico">
-            <div class="foto"><div class="foto__vazio"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#pata"/></svg>Foto</div><img src="/img/fotos/gato_banho.jpg" alt="Gato depois do banho" loading="lazy" onerror="this.remove()"></div>
+          <article class="servico servico--turquesa">
+            <img class="servico__pet" src="/img/recortes/gato-tigrado.webp" alt="Gato tigrado de olhos verdes" loading="lazy">
             <div class="servico__corpo">
               <span class="servico__especie"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#gato"/></svg>Gatos</span>
               <h3>Banho</h3>
               <p class="servico__desc">Raças pequenas.</p>
-              <div class="servico__rodape"><span class="servico__preco">R$ 70,00</span><a class="botao botao--secundario botao--pequeno" href="/agendar/?servico=gato_banho">Agendar</a></div>
+              <div class="servico__rodape"><span class="servico__preco">R$ 70,00</span><a class="botao botao--escuro botao--pequeno" href="/agendar/?servico=gato_banho">Agendar</a></div>
             </div>
           </article>
         </div>
@@ -114,7 +124,7 @@
     </section>
 
     <!-- ============ Como funciona ============ -->
-    <section class="secao" id="como-funciona" aria-labelledby="titulo-como">
+    <section class="secao secao--como" id="como-funciona" aria-labelledby="titulo-como">
       <div class="container">
         <div class="secao__cabeca">
           <h2 id="titulo-como">Agendar leva menos de um minuto</h2>
@@ -129,16 +139,16 @@
             <h3>Pegue um horário livre</h3>
             <p>Só aparecem os horários vagos de verdade, já contando o tempo do serviço.</p>
           </li>
-          <li class="passo--final" style="background:var(--primaria);color:#fff">
+          <li>
             <h3>Pronto, está marcado</h3>
-            <p style="color:rgb(255 255 255 / .8)">Fica confirmado na hora. Se precisar desmarcar, é só usar o link do final.</p>
+            <p>Fica confirmado na hora. Se precisar desmarcar, é só usar o link do final.</p>
           </li>
         </ol>
       </div>
     </section>
 
     <!-- ============ Galeria ============ -->
-    <section class="secao secao--azul" aria-labelledby="titulo-galeria">
+    <section class="secao secao--galeria" aria-labelledby="titulo-galeria">
       <div class="container">
         <div class="secao__cabeca secao__cabeca--linha">
           <div>
@@ -182,19 +192,20 @@
     </section>
 
     <!-- ============ Onde estamos ============ -->
-    <section class="secao" id="onde" aria-labelledby="titulo-onde">
+    <section class="secao secao--onde" id="onde" aria-labelledby="titulo-onde">
       <div class="container">
         <div class="secao__cabeca">
           <h2 id="titulo-onde">No Barreiro, em Contagem</h2>
         </div>
         <div class="onde">
-          <div class="cartao">
+          <div class="cartao cartao--contato">
             <h3>Contato</h3>
             <ul class="contato-lista">
               <li><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#pino"/></svg><span><span data-endereco>Barreiro, Contagem (MG)</span><br><a data-mapa href="#">Abrir no mapa</a></span></li>
               <li><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#conversa"/></svg><a data-whats href="#">Chamar no WhatsApp</a></li>
               <li><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#instagram"/></svg><a data-insta href="#">@lulupetsbalhoetosa</a></li>
             </ul>
+            <img class="cartao__pet" src="/img/recortes/gato-laranja.webp" width="640" height="802" alt="" loading="lazy">
           </div>
           <div class="cartao">
             <h3>Horário de atendimento</h3>
@@ -218,7 +229,8 @@
     <!-- ============ Chamada final ============ -->
     <section class="container" aria-labelledby="titulo-chamada">
       <div class="chamada">
-        <div>
+        <img class="chamada__pet" src="/img/recortes/gatinho.webp" width="620" height="1126" alt="Gatinho com a pata levantada" loading="lazy">
+        <div class="chamada__texto">
           <h2 id="titulo-chamada">Bora marcar o banho?</h2>
           <p>Escolha o dia e o horário agora. O agendamento fica confirmado na hora.</p>
         </div>
@@ -232,14 +244,15 @@
 
   <footer class="rodape">
     <div class="container rodape__linha">
-      <a class="marca" href="/"><span class="marca__simbolo"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#pata"/></svg></span>LuLu Pets</a>
+      <a class="marca" href="/"><img src="/img/logo-clara.svg" width="2480" height="1155" alt="LuLu Pets"></a>
       <span>Banho e tosa · <span data-endereco>Barreiro, Contagem (MG)</span></span>
       <span>© <span data-ano>2026</span> LuLu Pets</span>
     </div>
   </footer>
 
-  <script src="/js/config.js?v=20261217e"></script>
-  <script src="/js/comum.js?v=20261217e"></script>
-  <script src="/js/inicio.js?v=20261217e" defer></script>
+  <script src="/js/config.js?v=20261221d"></script>
+  <script src="/js/comum.js?v=20261221d"></script>
+  <script src="/js/menu-conta.js?v=20261221d"></script>
+  <script src="/js/inicio.js?v=20261221d" defer></script>
 </body>
 </html>

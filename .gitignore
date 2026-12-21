@@ -3,7 +3,11 @@
 .env.*
 !.env.exemplo
 
+# Configuração com a chave do Supabase (modelo: config.exemplo.js)
+site/js/config.js
+
 # Gerados no computador
+previas/
 node_modules/
 .netlify/
 

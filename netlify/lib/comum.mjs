@@ -91,14 +91,14 @@ const site = () => process.env.URL || '';
 function linhas(pares) {
   return `<table style="border-collapse:collapse">${pares
     .filter(([, v]) => v)
-    .map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#4F5D78;vertical-align:top">${k}</td><td>${v}</td></tr>`)
+    .map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#5E4F80;vertical-align:top">${k}</td><td>${v}</td></tr>`)
     .join('')}</table>`;
 }
 
 function moldura(titulo, cor, corpo) {
   return `
-  <div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#0E1A33;max-width:520px">
-    <p style="margin:0 0 4px;font-weight:bold;color:#1D4ED8">${LOJA.nome}</p>
+  <div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#24104F;max-width:520px">
+    <p style="margin:0 0 4px;font-weight:bold;color:#5B2BD0">${LOJA.nome}</p>
     <h2 style="margin:0 0 12px;color:${cor}">${titulo}</h2>
     ${corpo}
   </div>`;
@@ -125,7 +125,7 @@ export async function avisarDona(tipo, ag) {
       ['E-mail', esc(ag.email)],
       ['Observação', esc(ag.observacao)],
     ])}
-    <p style="margin:20px 0 0"><a href="${site()}/painel/" style="color:#1D4ED8">Abrir o painel</a></p>`);
+    <p style="margin:20px 0 0"><a href="${site()}/painel/" style="color:#5B2BD0">Abrir o painel</a></p>`);
 
   return enviarEmail({ para, assunto: `${titulo}: ${ag.nome_pet}, ${data} às ${hora}`, html });
 }
@@ -141,7 +141,7 @@ export async function avisarCliente(tipo, ag) {
     ? `Oi, ${esc(primeiroNome)}! Passando para lembrar do horário do ${esc(ag.nome_pet)}:`
     : `Oi, ${esc(primeiroNome)}! O horário do ${esc(ag.nome_pet)} está confirmado.`;
 
-  const html = moldura(titulo, '#0E1A33', `
+  const html = moldura(titulo, '#24104F', `
     <p style="margin:0 0 16px">${abertura}</p>
     <p style="margin:0 0 16px;font-size:18px"><strong>${esc(data)}, às ${esc(hora)}</strong></p>
     ${linhas([
@@ -150,10 +150,10 @@ export async function avisarCliente(tipo, ag) {
       ['Onde', esc(LOJA.endereco)],
     ])}
     <p style="margin:20px 0 8px">Não vai conseguir ir? Desmarque para liberar o horário:</p>
-    <p style="margin:0 0 20px"><a href="${site()}/cancelar/?t=${ag.token_cancelamento}" style="color:#1D4ED8">Cancelar este agendamento</a>
-      &nbsp;·&nbsp; <a href="${site()}/conta/" style="color:#1D4ED8">Minha conta</a></p>
-    <p style="margin:0;color:#4F5D78;font-size:14px">Dúvidas? Fale com a gente no
-      <a href="https://wa.me/${LOJA.whatsapp}" style="color:#1D4ED8">WhatsApp</a>.</p>`);
+    <p style="margin:0 0 20px"><a href="${site()}/cancelar/?t=${ag.token_cancelamento}" style="color:#5B2BD0">Cancelar este agendamento</a>
+      &nbsp;·&nbsp; <a href="${site()}/conta/" style="color:#5B2BD0">Minha conta</a></p>
+    <p style="margin:0;color:#5E4F80;font-size:14px">Dúvidas? Fale com a gente no
+      <a href="https://wa.me/${LOJA.whatsapp}" style="color:#5B2BD0">WhatsApp</a>.</p>`);
 
   return enviarEmail({ para: ag.email, assunto: `${titulo}: ${data} às ${hora}`, html });
 }

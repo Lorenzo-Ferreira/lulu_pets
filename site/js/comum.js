@@ -28,6 +28,11 @@
     },
     esc: (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]),
+    // Lembra neste aparelho que quem entrou é a dona, só para o menu mostrar
+    // "Painel". Não dá acesso a nada: quem decide isso é o banco.
+    lembrarDona(sim) {
+      try { if (sim) localStorage.setItem('lulu-dona', '1'); else localStorage.removeItem('lulu-dona'); } catch { /* sem localStorage */ }
+    },
     async api(caminho, opcoes = {}) {
       const resp = await fetch(caminho, {
         ...opcoes,
@@ -52,13 +57,6 @@
     document.querySelectorAll('[data-endereco]').forEach((el) => { el.textContent = L.endereco; });
     document.querySelectorAll('[data-mapa]').forEach((a) => {
       a.href = L.linkMapa; a.target = '_blank'; a.rel = 'noopener';
-    });
-    // "Entrar" vira "Minha conta" quando a pessoa já está logada.
-    let logado = false;
-    try { logado = Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { /* sem localStorage */ }
-    document.querySelectorAll('[data-conta]').forEach((a) => {
-      a.innerHTML = logado ? '<span class="menu__longo">Minha conta</span><span class="menu__curto">Conta</span>' : 'Entrar';
-      a.href = logado ? '/conta/' : '/entrar/';
     });
     document.querySelectorAll('[data-ano]').forEach((el) => { el.textContent = new Date().getFullYear(); });
   });

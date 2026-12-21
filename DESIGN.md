@@ -1,56 +1,65 @@
 # DESIGN.md — LuLu Pets
 
-Direção: **moderno, claro e azul** (pedido do Lorenzo em 16/12/2026). Fundo branco,
-faixas em azul bem claro, um azul forte para ações, amarelo só como detalhe, fotos
-reais dos pets em destaque e tipografia sem serifa com personalidade.
+Direção: **colorido, divertido e com cara de bicho** (pedido do Lorenzo em 21/12/2026,
+a partir de duas referências de sites de pet shop). Substitui o visual azul de 16/12.
+Ideia central: **banho de espuma**. O cachorro da abertura sai da espuma, bolhas sobem,
+e cada serviço é um cartão de cor viva com um pet recortado escapando por cima.
 
-> Direção escolhida sem sites de referência (a biblioteca UXKIN não estava
-> conectada). Os valores vivem no bloco `:root` de `site/css/estilos.css`.
+Os valores vivem no bloco `:root` de `site/css/estilos.css`.
+
+## Logo
+
+"LuLu" com as duas letras "u" desenhadas como bichos: a primeira é um cachorro, a
+segunda um gato (as hastes do "u" são as orelhas). Embaixo, patinhas andando até "pets".
+
+- `site/img/logo.svg`: sobre fundo claro. `site/img/logo-clara.svg`: sobre roxo ou escuro.
+- `site/img/favicon.svg` e `icone-180.png`: só o cachorro. `compartilhar.jpg`: imagem do link no WhatsApp.
 
 ## Cor
 
 | Token | Valor | Papel |
 |---|---|---|
-| `--fundo` | `#FFFFFF` | fundo da página |
-| `--fundo-azul` | `#EEF3FD` | faixas de seção, chips, etiquetas, fundo do agendamento e painel |
-| `--superficie` | `#FFFFFF` | cartões e formulários |
-| `--borda` | `#DCE3F0` | bordas e divisórias |
-| `--texto` | `#0E1A33` | texto principal |
-| `--texto-suave` | `#4F5D78` | texto secundário (6,6:1 no branco) |
-| `--primaria` | `#1D4ED8` | botões, links, seleção (6,7:1 com branco) |
-| `--primaria-escura` | `#1639A3` | hover |
-| `--primaria-clara` | `#DCE7FF` | fundos de destaque leves |
-| `--marinho` | `#0B1A3A` | faixa de chamada final |
-| `--destaque` | `#FFC23D` | anel de foco, sinal de "+" dos adicionais |
-| `--sucesso` / `--aviso` / `--erro` | `#15803D` / `#A16207` / `#C0262D` | estados |
+| `--roxo` | `#5B2BD0` | principal: abertura, botões, links |
+| `--laranja` | `#FF8A1F` | cartões, número 1, detalhes |
+| `--amarelo` | `#FFC42E` | galeria, botão sobre roxo, destaque |
+| `--turquesa` | `#2AD3C5` | cartão de gatos, chamada final, balão |
+| `--rosa` | `#FF7BAC` | cartões, detalhes |
+| `--tinta` | `#24104F` | texto e rodapé |
+| `--fundo-suave` | `#F3EDFF` | faixas lilás e fundos das páginas internas |
 
-## Tipografia
+Regra de leitura: sobre laranja, amarelo, turquesa e rosa o texto é sempre `--tinta`.
+Texto branco só sobre roxo ou `--tinta`.
 
-- Títulos: **Bricolage Grotesque** 700–800, letras um pouco juntas (-0,03em).
-- Texto e interface: **Figtree** 400–800.
-- Títulos grandes com `clamp` (h1 até 72px); corpo 17px, altura de linha 1,6.
+## Letras
 
-## Espaço
+- Títulos: **Bagel Fat One** (só peso 400, já é gordinha).
+- Texto, preços, dias e horas: **Rubik** 400 a 800.
+- Os arquivos ficam em `site/fontes/`, sem depender do Google.
 
-Escala de 4px: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96. Seções usam 64–96px
-na vertical. Largura de conteúdo: 1120px; textos longos 640px.
+## Forma
 
-## Forma e profundidade
+Raios 16 / 28 / 40px, botões em pílula de 54px (mínimo de toque 44px). Bordas entre
+faixas: espuma (`espuma.svg`) e babadinho amarelo na galeria. Estampa de patas e ossos
+(`estampa.svg`) só em fundo lilás.
 
-- Raio: 12px (inputs, chips), 20px (cartões), 32px (foto de capa, faixa final), 999px (botões).
-- Uma sombra só, levemente azulada: `0 1px 2px rgb(14 26 51 / .05), 0 12px 32px -8px rgb(29 78 216 / .14)`.
+## Imagens
 
-## Componentes
+- Recortes sem fundo em `site/img/recortes/` (.webp), ligados aos serviços em `RECORTES`,
+  no `site/js/inicio.js`.
+- Fotos reais dos clientes ficam só no carrossel, em `site/img/fotos/pet-*.jpg`.
+- Serviço novo criado no painel: usa `site/img/fotos/ID.jpg` se existir; senão, um recorte da espécie.
 
-- **Botões** em pílula, 52px: primário azul; secundário branco com borda; discreto só texto.
-- **Cartão de serviço**: foto 4:3 no topo, etiqueta da espécie, preço grande e botão "Agendar" que já abre o serviço escolhido.
-- **Chips de escolha** (pet, serviço, dia, horário): selecionado = azul com texto branco.
-- **Cartões flutuantes** na foto de capa: próximo horário livre (real, vindo da agenda) e menor preço.
+## Movimento
 
-## Imagens e ícones
+Bolhas subindo na abertura e o pet que balança no cartão com o mouse. Tudo desligado
+para quem pede menos movimento no aparelho.
 
-- Fotos reais dos pets atendidos (Instagram @lulupetsbalhoetosa) em `site/img/fotos/`:
-  `capa.jpg`, `cao_banho.jpg`, `cao_banho_tosa.jpg`, `gato_banho.jpg`, `galeria-1.jpg` a `galeria-6.jpg`.
-  Arquivo que falta mostra um marcador azul no lugar.
-- Ícones: traço de 2px, cantos redondos (estilo Lucide), desenhados em SVG no
-  próprio HTML. Nada de emoji como ícone.
+## Celular
+
+Primeira tela mostra título, botões e o cachorro. O botão Agendar fica sempre
+à mão no topo fixo. No painel, as abas sobem para o selo do Netlify não cobrir.
+
+## Gráficos do painel
+
+Roxo é sempre "entrou", laranja é sempre "gastou" e turquesa é contagem de atendimentos.
+Valor sempre escrito ao lado da barra: laranja e turquesa sozinhos têm pouco contraste no branco.

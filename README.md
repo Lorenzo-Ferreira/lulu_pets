@@ -6,6 +6,8 @@ tosa e um painel para a dona ver a agenda.
 - **Site** (`/`): serviços, preços, fotos, horário e WhatsApp.
 - **Entrar** (`/entrar/`): o cliente cria a conta com e-mail e senha (confirma
   pelo link do e-mail), entra ou recupera a senha.
+- **Botão da conta** (canto superior direito de todas as páginas): fora da conta,
+  Entrar e Cadastre-se; dentro, mostra quem está logado e tem "Sair da conta".
 - **Minha conta** (`/conta/`): no primeiro acesso o cliente preenche nome,
   WhatsApp e nome do pet. Depois vê e cancela os próprios horários.
 - **Agendar** (`/agendar/`): precisa estar logado. O cliente escolhe cão ou gato,
@@ -16,7 +18,13 @@ tosa e um painel para a dona ver a agenda.
   agenda com menos de 5 horas de antecedência recebe só a confirmação.
 - **Cancelar** (`/cancelar/?t=...`): link que vai no e-mail de confirmação.
 - **Painel** (`/painel/`): só a dona entra. Agenda do dia, avisos, novo
-  agendamento, cancelar, horários, folgas e preços.
+  agendamento, cancelar, horários, folgas, preços e financeiro. Quem é a dona
+  entra pelo mesmo "Entrar" do site e cai direto no painel; depois disso o menu
+  do site mostra "Painel". No celular dá para criar um ícone na tela inicial.
+- **Financeiro** (aba do painel): atendimentos feitos e valores por dia, semana
+  e mês, gastos anotados, comparação entre o que entrou e saiu e os serviços
+  mais feitos. Um atendimento conta sozinho quando o horário termina; "Não
+  veio", na agenda, tira ele da conta.
 - **Avisos**: a cada agendamento ou cancelamento feito pelo cliente, chega um
   e-mail para a dona e aparece um aviso no painel.
 
@@ -49,7 +57,10 @@ site/                  o site em si (HTML, CSS e JavaScript, sem framework)
   painel/index.html    painel da dona
   css/estilos.css      todas as cores e estilos (comece pelo bloco :root)
   js/config.js         WhatsApp, endereço e chaves públicas  <-- edite aqui
-  img/                 fotos, ícones e favicon
+  js/menu-conta.js     botão da conta no topo
+  js/financeiro.js     aba Financeiro (categorias de gasto no começo)
+  img/                 logo, fotos, recortes dos pets, ícones e favicon
+  fontes/              letras do site
 netlify/functions/     a "API": catálogo, horários, agendar, cancelar, conta
                        e a tarefa automática "lembretes"
 netlify/lib/comum.mjs  funções de apoio (banco, login e textos dos e-mails)
@@ -134,6 +145,11 @@ trocar senha).
 
 ### 3. Configurar o site
 
+O `site/js/config.js` não vai para o GitHub, porque tem a chave do Supabase. Se
+baixou o projeto de lá, copie `site/js/config.exemplo.js` com o nome `config.js`.
+Pelo mesmo motivo, ligar o GitHub ao Netlify direto deixaria o site sem esse
+arquivo: publique pela pasta do computador (`netlify deploy --prod`).
+
 Em `site/js/config.js` preencha:
 - `whatsapp`: 55 + DDD + número, só números.
 - `endereco` e `linkMapa` quando tiver o endereço completo.
@@ -142,8 +158,7 @@ Em `site/js/config.js` preencha:
 ### 4. Publicar (Netlify)
 
 1. Crie uma conta em https://netlify.com.
-2. Jeito mais fácil: suba esta pasta para um repositório no GitHub e, no Netlify,
-   **Add new project > Import an existing project**. O `netlify.toml` já diz
+2. No terminal, nesta pasta, rode `netlify deploy --prod`. O `netlify.toml` já diz
    tudo que o Netlify precisa. (Arrastar a pasta não serve, porque as funções da
    API não sobem assim.)
 3. Em **Project configuration > Environment variables**, crie:

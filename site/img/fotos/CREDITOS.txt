@@ -6,3 +6,12 @@ capa.jpg            id 1558788353-f76d92427f16
 cao_banho.jpg       id 1516734212186-a967f81ad0d7
 cao_banho_tosa.jpg  id 1625316708582-7c38734be31d
 gato_banho.jpg      id 1574158622682-e40e69881006
+
+Recortes em img/recortes/ (também licença Unsplash, fundo removido):
+capa.webp           id 1625316708582-7c38734be31d
+corgi.webp          id 1537151608828-ea2b11777ee8
+terrier.webp        id 1561037404-61cd46aa615b
+golden.webp         id 1558788353-f76d92427f16
+gato-tigrado.webp   id 1574158622682-e40e69881006
+gato-laranja.webp   id 1596854407944-bf87f6fdd49e
+gatinho.webp        id 1592194996308-7b43878e84a6

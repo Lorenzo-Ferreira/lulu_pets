@@ -1,5 +1,5 @@
 // Página /conta: cadastro do cliente e seus agendamentos.
-import { sb, configurado, sessaoAtual, apiLogado, destino, linkEntrar } from './sessao.js?v=20261217e';
+import { sb, configurado, sessaoAtual, apiLogado, destino, linkEntrar } from './sessao.js?v=20261221d';
 
 const $ = (s) => document.querySelector(s);
 const mostrar = (el, sim = true) => el.classList.toggle('escondido', !sim);
@@ -33,7 +33,7 @@ async function iniciar() {
     conta = await apiLogado('/api/conta');
   } catch (e) {
     mostrar($('#carregando'), false);
-    if (/sessão/.test(e.message)) { await sb.auth.signOut(); location.replace(linkEntrar()); return; }
+    if (/sessão/.test(e.message)) { await util.sairDaConta(linkEntrar()); return; }
     $('#erro-geral').textContent = e.message;
     return;
   }
@@ -82,6 +82,7 @@ $('#form-perfil').addEventListener('submit', async (ev) => {
     // Veio do agendamento? Volta para lá.
     if (params.has('volta')) { location.replace(destino()); return; }
     conta.perfil = { nome, telefone, nome_pet: pet };
+    util.lembrarNome(conta.email, nome);
     mostrar($('#tela-perfil'), false);
     desenharConta();
   } catch (e) {
@@ -150,6 +151,6 @@ $('#proximos').addEventListener('click', async (ev) => {
 });
 
 $('#editar').addEventListener('click', abrirPerfil);
-$('#sair').addEventListener('click', async () => { await sb.auth.signOut(); location.replace('/'); });
+$('#sair').addEventListener('click', () => util.sairDaConta('/'));
 
 iniciar();

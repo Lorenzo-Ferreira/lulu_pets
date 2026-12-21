@@ -84,20 +84,36 @@ document.querySelectorAll('[data-carrossel]').forEach((c) => {
   const icone = (n) => `<svg class="icone" aria-hidden="true"><use href="/img/icones.svg#${n}"/></svg>`;
   const nomeEspecie = { cao: 'Cães', gato: 'Gatos' };
   if (cat.servicos.length) {
-    document.getElementById('lista-servicos').innerHTML = cat.servicos.map((s) => `
-      <article class="servico">
-        <div class="foto"><div class="foto__vazio">${icone('pata')}Foto</div>
-          <img src="/img/fotos/${s.id}.jpg?v=2" alt="" loading="lazy" onerror="this.onerror=null;this.src='/img/fotos/${s.especie === 'gato' ? 'gato_banho' : 'cao_banho'}.jpg?v=2'"></div>
+    // Pet recortado e cor de cada cartão. Serviço novo, criado no painel, usa a
+    // foto site/img/fotos/ID.jpg se ela existir; senão, um recorte da espécie.
+    const RECORTES = {
+      cao_banho: ['corgi', 'laranja'],
+      cao_banho_tosa: ['terrier', 'rosa'],
+      gato_banho: ['gato-tigrado', 'turquesa'],
+      cao_limpeza_dental: ['golden', 'roxo'],
+    };
+    const CORES = ['roxo', 'laranja', 'turquesa', 'rosa'];
+    const daEspecie = { cao: 'golden', gato: 'gato-laranja' };
+    document.getElementById('lista-servicos').innerHTML = cat.servicos.map((s, i) => {
+      const [pet, cor] = RECORTES[s.id] || [null, CORES[i % CORES.length]];
+      const reserva = `/img/recortes/${daEspecie[s.especie]}.webp`;
+      const imagem = pet
+        ? `<img class="servico__pet" src="/img/recortes/${pet}.webp" alt="" loading="lazy">`
+        : `<img class="servico__pet servico__pet--foto" src="/img/fotos/${encodeURIComponent(s.id)}.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.classList.remove('servico__pet--foto');this.src='${reserva}'">`;
+      return `
+      <article class="servico servico--${cor}">
+        ${imagem}
         <div class="servico__corpo">
           <span class="servico__especie">${icone(s.especie)}${nomeEspecie[s.especie]}</span>
           <h3>${util.esc(s.nome)}</h3>
           <p class="servico__desc">${util.esc(s.descricao)}</p>
           <div class="servico__rodape">
             <span class="servico__preco">${util.reais(s.preco)}</span>
-            <a class="botao botao--secundario botao--pequeno" href="/agendar/?servico=${encodeURIComponent(s.id)}">Agendar</a>
+            <a class="botao botao--escuro botao--pequeno" href="/agendar/?servico=${encodeURIComponent(s.id)}">Agendar</a>
           </div>
         </div>
-      </article>`).join('');
+      </article>`;
+    }).join('');
     const menor = Math.min(...cat.servicos.map((s) => Number(s.preco)));
     document.getElementById('preco-minimo').textContent = util.reais(menor);
   }

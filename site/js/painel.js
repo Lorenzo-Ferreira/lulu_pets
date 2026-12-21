@@ -3,6 +3,9 @@
 // ver e mudar o quê estão no banco (supabase/schema.sql).
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
+import { iniciarFinanceiro } from './financeiro.js?v=20261221d';
+import { oferecerAtalho } from './atalho.js?v=20261221d';
+
 const L = window.LULU;
 const $ = (s) => document.querySelector(s);
 const mostrar = (el, sim = true) => el.classList.toggle('escondido', !sim);
@@ -30,6 +33,7 @@ if (L.supabaseUrl.includes('SEU-PROJETO')) {
 const sb = createClient(L.supabaseUrl, L.supabaseChavePublica);
 let catalogo = { servicos: [], adicionais: [] };
 let diaAtual = util.hojeISO();
+const financeiro = iniciarFinanceiro(sb, traduz);
 
 // =================== Login ===================
 async function iniciar() {
@@ -41,12 +45,15 @@ async function iniciar() {
   if (!adm) {
     mostrar($('#tela-login'));
     $('#erro-login').textContent = 'Este login não tem acesso ao painel. Fale com o Lorenzo.';
-    await sb.auth.signOut();
+    await sb.auth.signOut({ scope: 'local' });
+    util.desenharConta();
     return;
   }
   mostrar($('#tela-login'), false);
   mostrar($('#tela-painel'));
-  mostrar($('#sair'));
+  util.lembrarDona(true); // o menu do site passa a mostrar "Painel"
+  util.desenharConta();
+  oferecerAtalho();
   await carregarCatalogo();
   abrirDia(diaAtual);
   carregarAvisos();
@@ -60,7 +67,6 @@ $('#form-login').addEventListener('submit', async (e) => {
   if (error) { $('#erro-login').textContent = 'E-mail ou senha incorretos.'; return; }
   iniciar();
 });
-$('#sair').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
 
 // =================== Abas ===================
 const abas = [...document.querySelectorAll('[role="tab"]')];
@@ -72,6 +78,7 @@ function trocarAba(aba) {
     mostrar(document.getElementById(a.getAttribute('aria-controls')), sel);
   });
   aba.focus();
+  if (aba.id === 'aba-financeiro') financeiro.abrir();
   if (aba.id === 'aba-horarios') carregarHorarios();
   if (aba.id === 'aba-precos') desenharPrecos();
   if (aba.id === 'aba-avisos') carregarAvisos();
@@ -104,10 +111,11 @@ async function abrirDia(iso, silencioso = false) {
 
   const verCancelados = $('#mostrar-cancelados').checked;
   const lista = data.filter((a) => verCancelados || a.status === 'confirmado');
-  const confirmados = data.filter((a) => a.status === 'confirmado');
+  const confirmados = data.filter((a) => a.status === 'confirmado' && !a.faltou);
 
   $('#lista-agenda').innerHTML = lista.length ? lista.map((a) => {
     const cancelado = a.status === 'cancelado';
+    const passou = new Date(a.fim) <= new Date();
     const tel = a.telefone.startsWith('55') ? a.telefone : '55' + a.telefone;
     return `
       <li class="ag${cancelado ? ' ag--cancelado' : ''}">
@@ -121,8 +129,10 @@ async function abrirDia(iso, silencioso = false) {
         <div class="ag__lado">
           <span class="ag__valor">${util.reais(a.preco_total)}</span>
           ${cancelado ? '<span class="etiqueta etiqueta--erro">Cancelado</span>'
-            : `<span class="etiqueta">${a.origem === 'site' ? 'Pelo site' : 'Pelo painel'}</span>
-               <button class="botao botao--discreto" type="button" data-cancelar="${a.id}">Cancelar</button>`}
+            : `${a.faltou ? '<span class="etiqueta etiqueta--erro">Não veio</span>'
+                : `<span class="etiqueta">${a.origem === 'site' ? 'Pelo site' : 'Pelo painel'}</span>`}
+               ${passou ? `<button class="botao botao--discreto" type="button" data-faltou="${a.id}" data-valor="${!a.faltou}">${a.faltou ? 'Veio, sim' : 'Não veio'}</button>`
+                : `<button class="botao botao--discreto" type="button" data-cancelar="${a.id}">Cancelar</button>`}`}
         </div>
       </li>`;
   }).join('') : '<li class="vazio">Nenhum agendamento neste dia.</li>';
@@ -137,6 +147,16 @@ function formatarTel(t) {
   return n.length === 11 ? `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}`
     : n.length === 10 ? `(${n.slice(0, 2)}) ${n.slice(2, 6)}-${n.slice(6)}` : t;
 }
+
+// Marcar (ou desmarcar) que o cliente não apareceu: sai da conta do financeiro.
+$('#lista-agenda').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-faltou]');
+  if (!b) return;
+  b.disabled = true;
+  const { error } = await sb.from('agendamentos').update({ faltou: b.dataset.valor === 'true' }).eq('id', b.dataset.faltou);
+  await abrirDia(diaAtual, true);
+  if (error) $('#erro-agenda').textContent = traduz(error);
+});
 
 // Cancelar: o primeiro clique pede confirmação, o segundo cancela.
 $('#lista-agenda').addEventListener('click', async (e) => {

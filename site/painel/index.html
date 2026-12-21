@@ -5,22 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Painel · LuLu Pets</title>
-  <meta name="theme-color" content="#FFFFFF">
-  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/estilos.css?v=20261217e">
+  <meta name="theme-color" content="#5B2BD0">
+  <link rel="icon" href="/img/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/icone-180.png">
+  <link rel="preload" href="/fontes/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fontes/rubik.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="manifest" href="/painel/app.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LuLu Painel">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261221d">
 </head>
 <body>
   <header class="topo">
     <div class="container topo__linha">
-      <a class="marca" href="/painel/"><span class="marca__simbolo"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#pata"/></svg></span>LuLu Pets <small style="font:600 .875rem var(--fonte-texto);color:var(--texto-suave)">painel</small></a>
+      <a class="marca" href="/painel/"><img src="/img/logo.svg" width="2480" height="1155" alt="LuLu Pets"> <small style="font:600 .875rem var(--fonte-texto);color:var(--texto-suave)">painel</small></a>
       <nav class="menu" aria-label="Conta">
         <a href="/" target="_blank" rel="noopener">Ver o site</a>
-        <button class="botao botao--secundario botao--pequeno escondido" id="sair" type="button">
-          <svg class="icone" aria-hidden="true"><use href="/img/icones.svg#sair"/></svg>Sair
-        </button>
+        <div class="conta-menu" data-conta="painel"></div>
       </nav>
     </div>
   </header>
@@ -45,6 +46,8 @@
       <div class="abas" role="tablist" aria-label="Seções do painel">
         <button role="tab" id="aba-agenda" aria-controls="p-agenda" aria-selected="true">
           <svg class="icone" aria-hidden="true"><use href="/img/icones.svg#calendario"/></svg>Agenda</button>
+        <button role="tab" id="aba-financeiro" aria-controls="p-financeiro" aria-selected="false" tabindex="-1">
+          <svg class="icone" aria-hidden="true"><use href="/img/icones.svg#grafico"/></svg>Financeiro</button>
         <button role="tab" id="aba-avisos" aria-controls="p-avisos" aria-selected="false" tabindex="-1">
           <svg class="icone" aria-hidden="true"><use href="/img/icones.svg#sino"/></svg>Avisos <span class="contador" id="contador-avisos"></span></button>
         <button role="tab" id="aba-horarios" aria-controls="p-horarios" aria-selected="false" tabindex="-1">
@@ -55,6 +58,17 @@
 
       <!-- Agenda -->
       <section role="tabpanel" id="p-agenda" aria-labelledby="aba-agenda">
+        <div class="atalho escondido" id="atalho">
+          <img src="/img/icone-180.png" width="48" height="48" alt="">
+          <div class="atalho__texto">
+            <strong>Abra o painel com um toque</strong>
+            <p id="atalho-texto">Coloque o ícone da LuLu Pets na tela do celular, como um aplicativo.</p>
+          </div>
+          <div class="atalho__acoes">
+            <button class="botao botao--primario botao--pequeno" type="button" id="atalho-criar">Criar atalho</button>
+            <button class="botao botao--discreto" type="button" id="atalho-fechar">Agora não</button>
+          </div>
+        </div>
         <div class="barra barra--agenda">
           <button class="botao-icone" type="button" id="dia-anterior" aria-label="Dia anterior"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#esquerda"/></svg></button>
           <h2 id="titulo-dia" aria-live="polite">Hoje</h2>
@@ -69,6 +83,55 @@
         <div class="mensagem mensagem--erro" id="erro-agenda" role="alert"></div>
         <ul class="agenda-lista" id="lista-agenda"></ul>
         <p class="total-dia" id="total-dia"></p>
+      </section>
+
+      <!-- Financeiro -->
+      <section role="tabpanel" id="p-financeiro" aria-labelledby="aba-financeiro" class="escondido">
+        <div class="barra">
+          <h2>Financeiro</h2>
+          <button class="botao botao--primario botao--pequeno" type="button" id="g-novo">
+            <svg class="icone" aria-hidden="true"><use href="/img/icones.svg#mais"/></svg>Anotar gasto</button>
+        </div>
+        <div class="mensagem mensagem--erro" id="erro-financeiro" role="alert"></div>
+
+        <dl class="placar" id="placar"></dl>
+        <p class="dica-painel">Um atendimento conta sozinho quando o horário termina. Se o cliente não apareceu, abra o dia na Agenda e toque em "Não veio".</p>
+
+        <div class="periodo">
+          <fieldset class="periodo__tipos">
+            <legend class="visualmente-oculto">Ver por</legend>
+            <label><input type="radio" name="periodo" value="dia"><span>Dia</span></label>
+            <label><input type="radio" name="periodo" value="semana"><span>Semana</span></label>
+            <label><input type="radio" name="periodo" value="mes" checked><span>Mês</span></label>
+          </fieldset>
+          <div class="periodo__nav">
+            <button class="botao-icone" type="button" id="per-anterior" aria-label="Período anterior"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#esquerda"/></svg></button>
+            <strong id="per-titulo" aria-live="polite"></strong>
+            <button class="botao-icone" type="button" id="per-seguinte" aria-label="Período seguinte"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#direita"/></svg></button>
+          </div>
+        </div>
+
+        <div class="fin-grade">
+          <section class="etapa" aria-labelledby="t-saldo">
+            <h3 id="t-saldo">Entrou e saiu</h3>
+            <div id="saldo"></div>
+          </section>
+          <section class="etapa" aria-labelledby="t-rank">
+            <h3 id="t-rank">Atendimentos mais feitos</h3>
+            <div id="ranking"></div>
+          </section>
+        </div>
+
+        <section class="etapa" aria-labelledby="t-gastos">
+          <h3 id="t-gastos">Gastos anotados</h3>
+          <div id="gastos-categorias"></div>
+          <ul class="gastos" id="lista-gastos"></ul>
+        </section>
+
+        <section class="etapa" aria-labelledby="t-meses">
+          <h3 id="t-meses">Mês a mês</h3>
+          <div id="meses"></div>
+        </section>
       </section>
 
       <!-- Avisos -->
@@ -182,8 +245,27 @@
     </form>
   </dialog>
 
-  <script src="/js/config.js?v=20261217e"></script>
-  <script src="/js/comum.js?v=20261217e"></script>
-  <script type="module" src="/js/painel.js?v=20261217e"></script>
+  <!-- Janela: anotar ou editar gasto -->
+  <dialog class="janela" id="janela-gasto" aria-labelledby="t-gasto">
+    <form id="form-gasto" method="dialog" novalidate>
+      <h2 id="t-gasto" style="font-size:1.5rem">Anotar gasto</h2>
+      <div class="campo"><label for="g-categoria">O que foi</label><select id="g-categoria"></select></div>
+      <div class="grade-2">
+        <div class="campo"><label for="g-valor">Quanto custou (R$)</label><input type="text" id="g-valor" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+        <div class="campo"><label for="g-data">Dia da compra</label><input type="date" id="g-data"></div>
+      </div>
+      <div class="campo"><label for="g-descricao">Detalhe <span style="font-weight:600;color:var(--texto-suave)">(opcional)</span></label><input type="text" id="g-descricao" maxlength="120" placeholder="Ex.: galão de 5 litros"></div>
+      <div class="mensagem mensagem--erro" id="g-erro" role="alert"></div>
+      <div class="hero__acoes" style="margin-top:0">
+        <button class="botao botao--primario" type="submit" id="g-salvar">Salvar gasto</button>
+        <button class="botao botao--secundario" type="button" id="g-fechar">Fechar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/js/config.js?v=20261221d"></script>
+  <script src="/js/comum.js?v=20261221d"></script>
+  <script src="/js/menu-conta.js?v=20261221d"></script>
+  <script type="module" src="/js/painel.js?v=20261221d"></script>
 </body>
 </html>

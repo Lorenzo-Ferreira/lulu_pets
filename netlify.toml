@@ -3,6 +3,12 @@
   publish = "site"
   functions = "netlify/functions"
 
+# O endereço do Supabase é público (o navegador precisa dele, em site/js/config.js).
+# Sem isto, o verificador de segredos do Netlify barra a publicação. As chaves
+# secretas (SUPABASE_SERVICE_KEY, senhas) continuam sendo verificadas.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "SUPABASE_URL"
+
 [functions]
   node_bundler = "esbuild"
 

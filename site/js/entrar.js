@@ -1,5 +1,5 @@
 // Página /entrar: login, criar conta e recuperar a senha do cliente.
-import { sb, configurado, sessaoAtual, destino } from './sessao.js?v=20261217e';
+import { sb, configurado, sessaoAtual, destino, destinoDepoisDeEntrar } from './sessao.js?v=20261221d';
 
 const $ = (s) => document.querySelector(s);
 const MODOS = ['entrar', 'criar', 'confira', 'esqueci', 'nova'];
@@ -43,7 +43,7 @@ if (!configurado) {
   sb.auth.onAuthStateChange((evento) => { if (evento === 'PASSWORD_RECOVERY') ir('nova'); });
   const sessao = await sessaoAtual();
   if (params.has('nova-senha') && sessao) ir('nova');
-  else if (sessao) location.replace(destino());
+  else if (sessao) location.replace(await destinoDepoisDeEntrar());
   else if (params.get('modo') === 'criar') ir('criar');
 
   // ---------- Entrar ----------
@@ -55,7 +55,7 @@ if (!configurado) {
     ocupado(ev.target, async () => {
       const { error } = await sb.auth.signInWithPassword({ email, password: senha });
       if (error) { erro.textContent = traduz(error); return; }
-      location.replace(destino());
+      location.replace(await destinoDepoisDeEntrar());
     });
   });
 

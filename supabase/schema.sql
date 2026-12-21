@@ -441,3 +441,89 @@ grant execute on function public.horarios_livres(text, date, text)       to auth
 grant execute on function public.criar_agendamento(text, date, time, text, text, text, text, text, text, text, uuid) to authenticated, service_role;
 grant execute on function public.cancelar_por_token(uuid)                  to service_role;
 grant execute on function public.cancelar_pelo_painel(uuid)                to authenticated;
+
+-- =====================================================================
+-- Financeiro (21/12/2026): gastos da loja, faltas e resumos do painel
+-- =====================================================================
+
+-- Um atendimento conta como feito sozinho, quando o horário termina.
+-- Se o cliente não apareceu, a dona marca "Não veio" e ele sai da conta.
+alter table public.agendamentos add column if not exists faltou boolean not null default false;
+grant update (faltou) on public.agendamentos to authenticated;
+
+create table if not exists public.gastos (
+  id         bigint generated always as identity primary key,
+  data       date not null,
+  categoria  text not null check (categoria in ('shampoo','condicionador','perfume','escovas','secador',
+                                                'maquinas','cortador_unhas','outro_equipamento','outros')),
+  descricao  text not null default '' check (char_length(descricao) <= 120),
+  valor      numeric(10,2) not null check (valor > 0),
+  criado_em  timestamptz not null default now()
+);
+create index if not exists gastos_data_idx on public.gastos (data desc);
+
+alter table public.gastos enable row level security;
+drop policy if exists dona_tudo on public.gastos;
+create policy dona_tudo on public.gastos for all to authenticated
+  using ((select public.is_admin())) with check ((select public.is_admin()));
+revoke all on public.gastos from anon;
+grant select, insert, update, delete on public.gastos to authenticated, service_role;
+
+-- Totais de um período (as duas datas entram na conta).
+-- Roda com as permissões de quem chama: quem não é a dona recebe tudo zerado.
+create or replace function public.resumo_financeiro(p_de date, p_ate date)
+returns json
+language sql stable security invoker set search_path = public
+as $$
+  with ag as (
+    select a.servico_id, a.servico_nome, a.preco_total, a.faltou, a.fim <= now() as passou
+      from public.agendamentos a
+     where a.status = 'confirmado'
+       and a.inicio >= p_de::timestamp at time zone 'America/Sao_Paulo'
+       and a.inicio <  (p_ate + 1)::timestamp at time zone 'America/Sao_Paulo'
+  ),
+  feitos as (select * from ag where passou and not faltou),
+  g as (select categoria, valor from public.gastos where data between p_de and p_ate)
+  select json_build_object(
+    'atendimentos',  (select count(*) from feitos),
+    'entrou',        (select coalesce(sum(preco_total), 0) from feitos),
+    'gastou',        (select coalesce(sum(valor), 0) from g),
+    'faltas',        (select count(*) from ag where faltou),
+    'marcados',      (select count(*) from ag where not passou and not faltou),
+    'marcados_valor',(select coalesce(sum(preco_total), 0) from ag where not passou and not faltou),
+    'servicos',      (select coalesce(json_agg(t order by t.qtd desc, t.valor desc), '[]') from (
+                        -- usa o nome atual do serviço, para um nome editado não virar dois
+                        select coalesce((case s.especie when 'cao' then 'Cão' else 'Gato' end) || ' · ' || s.nome,
+                                        max(f.servico_nome)) as nome,
+                               count(*) as qtd, sum(f.preco_total) as valor
+                          from feitos f left join public.servicos s on s.id = f.servico_id
+                         group by f.servico_id, s.especie, s.nome) t),
+    'categorias',    (select coalesce(json_agg(t order by t.valor desc), '[]') from (
+                        select categoria, sum(valor) as valor from g group by categoria) t)
+  );
+$$;
+
+-- Entrou x gastou, mês a mês, terminando no mês de p_ate.
+create or replace function public.financeiro_por_mes(p_ate date, p_meses int default 6)
+returns table (mes date, atendimentos bigint, entrou numeric, gastou numeric)
+language sql stable security invoker set search_path = public
+as $$
+  select m::date, a.qtd, a.total, g.total
+    from generate_series(date_trunc('month', p_ate::timestamp) - make_interval(months => least(greatest(p_meses, 1), 24) - 1),
+                         date_trunc('month', p_ate::timestamp), interval '1 month') m
+    cross join lateral (
+      select count(*) as qtd, coalesce(sum(preco_total), 0) as total
+        from public.agendamentos
+       where status = 'confirmado' and not faltou and fim <= now()
+         and inicio >= m at time zone 'America/Sao_Paulo'
+         and inicio <  (m + interval '1 month') at time zone 'America/Sao_Paulo') a
+    cross join lateral (
+      select coalesce(sum(valor), 0) as total from public.gastos
+       where data >= m::date and data < (m + interval '1 month')::date) g
+   order by 1;
+$$;
+
+revoke all on function public.resumo_financeiro(date, date) from public, anon;
+revoke all on function public.financeiro_por_mes(date, int) from public, anon;
+grant execute on function public.resumo_financeiro(date, date) to authenticated, service_role;
+grant execute on function public.financeiro_por_mes(date, int) to authenticated, service_role;

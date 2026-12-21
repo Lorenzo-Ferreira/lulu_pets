@@ -1,5 +1,6 @@
 // =====================================================================
-// CONFIGURAÇÃO DO SITE — edite aqui os dados da LuLu Pets.
+// MODELO DA CONFIGURAÇÃO DO SITE — copie para config.js e preencha lá.
+// O config.js tem a chave do Supabase e por isso não vai para o GitHub.
 // =====================================================================
 window.LULU = {
   nome: 'LuLu Pets',
@@ -15,6 +16,6 @@ window.LULU = {
 
   // Usado só pelo painel da dona (login). A chave "publishable"/"anon" do
   // Supabase pode ficar aqui: ela não dá acesso a nada sem login.
-  supabaseUrl: 'https://gyrkcbjtyywizrhqcppn.supabase.co',
-  supabaseChavePublica: 'sb_publishable_ax8-B-2OICHYj2FeauMmbw_Fo-sw4Ya',
+  supabaseUrl: 'https://SEU-PROJETO.supabase.co',
+  supabaseChavePublica: 'COLE-A-CHAVE-PUBLISHABLE',
 };

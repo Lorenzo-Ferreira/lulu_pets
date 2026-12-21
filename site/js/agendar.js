@@ -1,6 +1,6 @@
 // Página /agendar: passo a passo para marcar um horário.
 // Precisa estar logado: nome, WhatsApp e e-mail vêm da conta do cliente.
-import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=20261217e';
+import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=20261221d';
 
 (async function () {
   const $ = (s) => document.querySelector(s);
