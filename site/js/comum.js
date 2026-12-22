@@ -31,13 +31,13 @@
     // Formas de pagamento: o código que vai para o banco e o nome na tela.
     // Mantenha igual a PAGAMENTOS em netlify/lib/comum.mjs.
     PAGAMENTOS: { credito: 'Crédito', debito: 'Débito', dinheiro: 'Dinheiro', pix: 'Pix' },
-    // Caixa com a chave Pix e o botão de copiar.
-    caixaPix(chave) {
+    // Caixa com a chave Pix e o botão de copiar. O valor é opcional.
+    caixaPix(chave, valor) {
       if (!chave) return '<p class="pix">A LuLu Pets passa a chave Pix na hora de pagar.</p>';
       // Chave de telefone, ex.: (31) 91234-5678: os bancos esperam +55 e só números.
       const copia = chave.startsWith('(') ? `+55${chave.replace(/\D/g, '')}` : chave;
       return `<div class="pix">
-        <div><small>Chave Pix da LuLu Pets</small><strong>${util.esc(chave)}</strong></div>
+        <div><small>${valor ? `Pague ${util.reais(valor)} com a chave Pix` : 'Pagar com Pix'}</small><strong>${util.esc(chave)}</strong></div>
         <button class="botao botao--secundario botao--pequeno" type="button" data-copiar="${util.esc(copia)}" aria-live="polite">Copiar chave</button>
       </div>`;
     },

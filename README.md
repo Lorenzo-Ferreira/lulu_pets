@@ -304,9 +304,9 @@ O banco de um projeto que já existia recebe as novidades rodando de novo o
 - **Passos de instalação**: começo de `site/js/app.js` (e este README).
 - **Os 25 dias**: função `reservar_retornos` em `supabase/schema.sql`. Se mudar o
   número, mude também os textos em `comum.mjs`, `conta/` e `privacidade/`.
-- **Depois de mudar CSS ou JavaScript**: suba a versão (`?v=20261222a`) em todos os
+- **Depois de mudar CSS ou JavaScript**: suba a versão (`?v=20261222b`) em todos os
   arquivos de `site/`, incluindo `js/menu-conta.js` e `sw.js`, com localizar e
-  substituir por `20261222a`. Sem isso, o navegador pode mostrar a versão antiga.
+  substituir por `20261222b`. Sem isso, o navegador pode mostrar a versão antiga.
 - **Endereço e WhatsApp nos e-mails**: `netlify/lib/email.mjs` (bloco LOJA),
   além de `site/js/config.js`.
 - **Cores e fontes**: bloco `:root` em `site/css/estilos.css` (e anote no `DESIGN.md`).

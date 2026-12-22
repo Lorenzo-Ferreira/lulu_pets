@@ -13,7 +13,7 @@
   <link rel="manifest" href="/app.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="LuLu Pets">
-  <link rel="stylesheet" href="/css/estilos.css?v=20261222a">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261222b">
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -34,7 +34,6 @@
       <!-- ============ Formulário ============ -->
       <div id="tela-form">
         <h1>Agendar horário</h1>
-        <p class="hero__texto" style="max-width:52ch">Escolha o serviço, o dia e um horário livre. O agendamento fica confirmado na hora.</p>
         <div class="mensagem mensagem--erro" id="erro-geral" role="alert"></div>
 
         <!-- Sem login: convite para entrar ou criar conta -->
@@ -73,6 +72,7 @@
 
             <section class="etapa" aria-labelledby="t4" id="etapa-hora" inert>
               <h2 id="t4"><span class="num">4</span>Horário</h2>
+              <div class="mensagem mensagem--erro" id="erro-hora" role="alert"></div>
               <div class="chips chips--horas" role="radiogroup" aria-labelledby="t4" id="lista-horas" aria-live="polite">
                 <p class="vazio">Escolha o serviço e o dia.</p>
               </div>
@@ -106,8 +106,7 @@
             <section class="etapa" aria-labelledby="t6" id="etapa-pagamento" inert>
               <h2 id="t6"><span class="num">6</span>Forma de pagamento</h2>
               <div class="chips chips--pagamento" role="radiogroup" aria-labelledby="t6" id="lista-pagamento"></div>
-              <div id="caixa-pix" aria-live="polite"></div>
-              <p style="margin:var(--e4) 0 var(--e5);color:var(--texto-suave);font-size:.9375rem">O site não cobra nada. É só para a LuLu Pets saber como você vai pagar.</p>
+              <div id="caixa-pix"></div>
               <div class="mensagem mensagem--erro" id="erro-form" role="alert"></div>
               <button class="botao botao--primario" type="submit" id="botao-enviar" style="width:100%">Confirmar agendamento</button>
             </section>
@@ -146,10 +145,10 @@
     </div>
   </main>
 
-  <script src="/js/config.js?v=20261222a"></script>
-  <script src="/js/comum.js?v=20261222a"></script>
-  <script src="/js/menu-conta.js?v=20261222a"></script>
-  <script src="/js/app.js?v=20261222a"></script>
-  <script type="module" src="/js/agendar.js?v=20261222a"></script>
+  <script src="/js/config.js?v=20261222b"></script>
+  <script src="/js/comum.js?v=20261222b"></script>
+  <script src="/js/menu-conta.js?v=20261222b"></script>
+  <script src="/js/app.js?v=20261222b"></script>
+  <script type="module" src="/js/agendar.js?v=20261222b"></script>
 </body>
 </html>

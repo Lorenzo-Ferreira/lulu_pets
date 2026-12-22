@@ -1,6 +1,6 @@
 // Página /agendar: passo a passo para marcar um horário.
 // Precisa estar logado: nome, WhatsApp e e-mail vêm da conta do cliente.
-import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=20261222a';
+import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=20261222b';
 
 (async function () {
   const $ = (s) => document.querySelector(s);
@@ -47,7 +47,7 @@ import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=2
       estado.especie = r.value;
       estado.servico = null; estado.adicional = null; estado.hora = null;
       desenharServicos();
-      desenharHoras();
+      carregarHoras(); // sem serviço escolhido, limpa os horários da espécie anterior
       resumo();
     }));
 
@@ -141,23 +141,32 @@ import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=2
     }));
 
   // ---------- 4. Horários ----------
-  let pedido = 0;
+  let pedido = 0, enviando = false;
   function desenharHoras(html) {
     $('#lista-horas').innerHTML = html || '<p class="vazio">Escolha o serviço e o dia.</p>';
   }
 
-  async function carregarHoras() {
-    habilitar('#etapa-dados', false);
-    habilitar('#etapa-pagamento', false);
+  // manter = atualização automática: não pisca a lista nem perde a escolha.
+  async function carregarHoras({ manter = false } = {}) {
+    const meu = ++pedido;
+    if (!manter) $('#erro-hora').textContent = '';
+    if (!manter) habilitar('#etapa-dados', false);
+    if (!manter) habilitar('#etapa-pagamento', false);
     if (!estado.servico || !estado.data) { habilitar('#etapa-hora', false); desenharHoras(); return; }
     habilitar('#etapa-hora', true);
-    desenharHoras('<p class="carregando">Buscando horários livres...</p>');
-    const meu = ++pedido;
+    if (!manter) desenharHoras('<p class="carregando">Buscando horários livres...</p>');
     const q = new URLSearchParams({ servico: estado.servico, data: estado.data });
     if (estado.adicional) q.set('adicional', estado.adicional);
     try {
       const { horarios } = await util.api(`/api/horarios?${q}`);
       if (meu !== pedido) return; // chegou uma resposta antiga, ignora
+      if (estado.hora && !horarios.includes(estado.hora)) {
+        $('#erro-hora').textContent = `O horário das ${estado.hora} acabou de ser ocupado. Escolha outro.`;
+        estado.hora = null;
+        habilitar('#etapa-dados', false);
+        habilitar('#etapa-pagamento', false);
+        resumo();
+      }
       if (!horarios.length) {
         desenharHoras(estado.data === hoje
           ? '<p class="vazio">Não há mais horários livres hoje. Que tal amanhã?</p>'
@@ -165,18 +174,28 @@ import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=2
         return;
       }
       desenharHoras(horarios.map((h) =>
-        `<label class="chip"><input type="radio" name="hora" value="${h}"><span>${h}</span></label>`).join(''));
+        `<label class="chip"><input type="radio" name="hora" value="${h}"${h === estado.hora ? ' checked' : ''}><span>${h}</span></label>`).join(''));
       document.querySelectorAll('input[name="hora"]').forEach((r) =>
         r.addEventListener('change', () => {
           estado.hora = r.value;
+          $('#erro-hora').textContent = '';
           habilitar('#etapa-dados', true);
           habilitar('#etapa-pagamento', true);
           resumo();
         }));
     } catch (e) {
-      if (meu === pedido) desenharHoras(`<p class="vazio">${util.esc(e.message)}</p>`);
+      if (meu === pedido && !manter) desenharHoras(`<p class="vazio">${util.esc(e.message)}</p>`);
     }
   }
+
+  // Outra pessoa pode marcar enquanto esta página está aberta: a lista se
+  // atualiza a cada 30 segundos e quando a pessoa volta para o app.
+  const atualizarHoras = () => {
+    const usando = !document.hidden && !enviando && !$('#tela-form').classList.contains('escondido');
+    if (usando && estado.servico && estado.data) carregarHoras({ manter: true });
+  };
+  setInterval(atualizarHoras, 30_000);
+  document.addEventListener('visibilitychange', atualizarHoras);
 
   // ---------- 6. Pagamento ----------
   const ICONES = { credito: 'cartao', debito: 'cartao', dinheiro: 'dinheiro', pix: 'qr' };
@@ -187,7 +206,6 @@ import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=2
     r.addEventListener('change', () => {
       estado.pagamento = r.value;
       erroForm.textContent = '';
-      $('#caixa-pix').innerHTML = r.value === 'pix' ? util.caixaPix(cat.chave_pix) : '';
       resumo();
     }));
 
@@ -200,7 +218,10 @@ import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=2
     $('#r-quando').textContent = estado.data
       ? `${util.dataLonga(estado.data)}${estado.hora ? ', às ' + estado.hora : ''}` : '—';
     $('#r-pagamento').textContent = util.PAGAMENTOS[estado.pagamento] || '—';
-    $('#r-total').textContent = s ? util.reais(Number(s.preco) + Number(a?.preco || 0)) : '—';
+    const total = s ? Number(s.preco) + Number(a?.preco || 0) : 0;
+    $('#r-total').textContent = s ? util.reais(total) : '—';
+    // A chave já aparece antes da escolha; some para quem vai pagar de outro jeito.
+    $('#caixa-pix').innerHTML = !estado.pagamento || estado.pagamento === 'pix' ? util.caixaPix(cat.chave_pix, total) : '';
   }
 
   // ---------- Enviar ----------
@@ -226,6 +247,7 @@ import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=2
 
     const botao = $('#botao-enviar');
     botao.disabled = true;
+    enviando = true;
     botao.textContent = 'Agendando...';
     try {
       const r = await apiLogado('/api/agendar', {
@@ -244,6 +266,7 @@ import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=2
       if (/ocupado/.test(e.message)) { estado.hora = null; carregarHoras(); resumo(); }
     } finally {
       botao.disabled = false;
+      enviando = false;
       botao.textContent = 'Confirmar agendamento';
     }
   });
@@ -257,7 +280,7 @@ import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=2
       <dt>Valor</dt><dd>${util.reais(r.preco_total)}</dd>
       <dt>Pagamento</dt><dd>${util.PAGAMENTOS[r.pagamento]}</dd>
       <dt>Onde</dt><dd>${util.esc(window.LULU.endereco)}</dd>`;
-    $('#ok-pix').innerHTML = r.pagamento === 'pix' ? util.caixaPix(cat.chave_pix) : '';
+    $('#ok-pix').innerHTML = r.pagamento === 'pix' ? util.caixaPix(cat.chave_pix, r.preco_total) : '';
     $('#ok-email').textContent = r.email;
     $('#ok-whats').href = util.linkWhats(
       `Olá! Agendei pelo site: ${r.servico} para o ${r.nome_pet}, ${quando}. Pagamento: ${util.PAGAMENTOS[r.pagamento]}.`);
@@ -267,5 +290,6 @@ import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=2
     ok.focus();
     window.scrollTo(0, 0);
   }
+  resumo();
   preSelecionar();
 })();

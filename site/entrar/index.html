@@ -14,7 +14,7 @@
   <link rel="manifest" href="/app.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="LuLu Pets">
-  <link rel="stylesheet" href="/css/estilos.css?v=20261222a">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261222b">
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -38,7 +38,6 @@
         <!-- Entrar -->
         <section class="etapa" id="modo-entrar" aria-labelledby="t-entrar">
           <h1 id="t-entrar">Entrar</h1>
-          <p class="conta__intro">Entre para agendar e acompanhar os horários do seu pet.</p>
           <form id="form-entrar" novalidate>
             <div class="campo"><label for="e-email">E-mail</label><input type="email" id="e-email" autocomplete="username" required></div>
             <div class="campo"><label for="e-senha">Senha</label><input type="password" id="e-senha" autocomplete="current-password" required></div>
@@ -52,13 +51,11 @@
         <!-- Criar conta -->
         <section class="etapa escondido" id="modo-criar" aria-labelledby="t-criar">
           <h1 id="t-criar">Criar conta</h1>
-          <p class="conta__intro">A confirmação e o lembrete de cada agendamento chegam neste e-mail.</p>
           <form id="form-criar" novalidate>
             <div class="campo"><label for="c-email">E-mail</label><input type="email" id="c-email" autocomplete="email" required></div>
             <div class="campo">
-              <label for="c-senha">Crie uma senha</label>
-              <input type="password" id="c-senha" autocomplete="new-password" minlength="8" required aria-describedby="c-dica">
-              <p class="dica" id="c-dica">Pelo menos 8 caracteres.</p>
+              <label for="c-senha">Crie uma senha (mínimo 8 caracteres)</label>
+              <input type="password" id="c-senha" autocomplete="new-password" minlength="8" required>
             </div>
             <div class="mensagem mensagem--erro" id="c-erro" role="alert"></div>
             <button class="botao botao--primario" type="submit" style="width:100%">Criar conta</button>
@@ -78,7 +75,6 @@
         <!-- Esqueci a senha -->
         <section class="etapa escondido" id="modo-esqueci" aria-labelledby="t-esqueci">
           <h1 id="t-esqueci">Esqueci minha senha</h1>
-          <p class="conta__intro">Informe seu e-mail e mandamos um link para criar uma senha nova.</p>
           <form id="form-esqueci" novalidate>
             <div class="campo"><label for="r-email">E-mail</label><input type="email" id="r-email" autocomplete="email" required></div>
             <div class="mensagem mensagem--erro" id="r-erro" role="alert"></div>
@@ -101,10 +97,10 @@
     </div>
   </main>
 
-  <script src="/js/config.js?v=20261222a"></script>
-  <script src="/js/comum.js?v=20261222a"></script>
-  <script src="/js/menu-conta.js?v=20261222a"></script>
-  <script src="/js/app.js?v=20261222a"></script>
-  <script type="module" src="/js/entrar.js?v=20261222a"></script>
+  <script src="/js/config.js?v=20261222b"></script>
+  <script src="/js/comum.js?v=20261222b"></script>
+  <script src="/js/menu-conta.js?v=20261222b"></script>
+  <script src="/js/app.js?v=20261222b"></script>
+  <script type="module" src="/js/entrar.js?v=20261222b"></script>
 </body>
 </html>

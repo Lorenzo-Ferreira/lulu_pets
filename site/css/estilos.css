@@ -536,6 +536,16 @@ input[aria-invalid="true"] { border-color: var(--erro); }
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e3);
   margin: var(--e4) 0 0; padding: var(--e4); border-radius: var(--raio-p); background: #CFF6F2; color: var(--tinta);
 }
+/* na etapa 6, o espaço antes do botão de confirmar */
+#caixa-pix { margin-bottom: var(--e5); }
+#pix-conta .pix { margin: 0 0 var(--e4); }
+/* horários livres na janela de novo agendamento do painel */
+.livres { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.livres button {
+  min-height: 44px; padding: 0 14px; border: 1.5px solid var(--borda); border-radius: var(--raio-p);
+  background: var(--superficie); color: var(--texto); font: 700 1rem var(--fonte-texto); cursor: pointer;
+}
+.livres button[aria-pressed="true"] { background: var(--primaria); border-color: var(--primaria); color: #fff; }
 .pix small { display: block; font-size: .875rem; }
 .pix strong { font-size: 1.1875rem; overflow-wrap: anywhere; }
 #ok-pix .pix { margin: 0 0 var(--e5); }
@@ -561,6 +571,7 @@ input[aria-invalid="true"] { border-color: var(--erro); }
   background: url("/img/espuma-lilas.svg") 50% 100% / auto 100% repeat-x;
 }
 .agendar h1 { color: #fff; font-size: clamp(2.375rem, 4vw + 1rem, 3.5rem); }
+.agendar #tela-form > h1 { margin-bottom: var(--e5); }
 .agendar .hero__texto { margin-bottom: var(--e6); }
 .agendar .carregando { color: #fff; } .agendar .etapa .carregando { color: var(--texto-suave); }
 .agendar:has(#tela-ok:not(.escondido)) { --faixa: 370px; }

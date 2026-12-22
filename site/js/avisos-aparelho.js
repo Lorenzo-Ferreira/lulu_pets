@@ -1,5 +1,5 @@
 // Cartão "Avisos no celular", na conta do cliente e no painel da dona.
-import { apiLogado } from './sessao.js?v=20261222a';
+import { apiLogado } from './sessao.js?v=20261222b';
 
 const CHAVE = 'lulu-avisos'; // lembra que a pessoa ligou os avisos neste aparelho
 const lembrar = (sim) => { try { if (sim) localStorage.setItem(CHAVE, '1'); else localStorage.removeItem(CHAVE); } catch { /* sem localStorage */ } };
@@ -20,13 +20,12 @@ async function inscrever(reg, chave) {
   lembrar(true);
 }
 
-// textos = { convite, ligado }: o que a pessoa recebe
-// textos.aoMudar(ligado): opcional, chamado sempre que o cartão muda
-export async function montarAvisos(caixa, textos) {
-  const pintar = (texto, botao, acao) => {
+// aoMudar(ligado): opcional, chamado sempre que o cartão muda
+export async function montarAvisos(caixa, { aoMudar } = {}) {
+  const pintar = (titulo, texto, botao, acao) => {
     caixa.innerHTML = `
       <span class="avisos__sino"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#sino"/></svg></span>
-      <div class="avisos__texto"><strong>Avisos no celular</strong><p>${texto}</p><p class="avisos__erro" role="alert"></p></div>
+      <div class="avisos__texto"><strong>${titulo}</strong>${texto ? `<p>${texto}</p>` : ''}<p class="avisos__erro" role="alert"></p></div>
       ${botao ? `<button class="botao botao--secundario botao--pequeno" type="button">${botao}</button>` : ''}`;
     if (acao) {
       caixa.querySelector('button').addEventListener('click', async (e) => {
@@ -45,7 +44,7 @@ export async function montarAvisos(caixa, textos) {
   const temSuporte = 'PushManager' in window && 'Notification' in window;
   if (!temSuporte) {
     if (util.noIphone && !util.instalado()) {
-      pintar('No iPhone, os avisos funcionam depois que você instala o aplicativo.', 'Como instalar', async () => {
+      pintar('Avisos no celular', 'No iPhone, os avisos funcionam depois que você instala o aplicativo.', 'Como instalar', async () => {
         util.abrirInstalacao(); caixa.querySelector('button').disabled = false;
       });
     }
@@ -58,13 +57,13 @@ export async function montarAvisos(caixa, textos) {
   await navigator.serviceWorker.ready;
 
   const desenhar = () => {
-    textos.aoMudar?.(Notification.permission === 'granted' && ligouAntes());
+    aoMudar?.(Notification.permission === 'granted' && ligouAntes());
     if (Notification.permission === 'denied') {
-      pintar('Os avisos estão bloqueados neste aparelho. Para receber, libere as notificações da LuLu Pets nos ajustes do celular ou do navegador.');
+      pintar('Avisos bloqueados neste aparelho', 'Para receber, libere as notificações da LuLu Pets nos ajustes do celular ou do navegador.');
     } else if (Notification.permission === 'granted' && ligouAntes()) {
-      pintar(textos.ligado, 'Desligar', async () => { await util.desligarAparelho(); desenhar(); });
+      pintar('Avisos ligados neste aparelho', '', 'Desligar', async () => { await util.desligarAparelho(); desenhar(); });
     } else {
-      pintar(textos.convite, 'Ativar avisos', async () => {
+      pintar('Avisos no celular', '', 'Ativar avisos', async () => {
         if (await Notification.requestPermission() === 'granted') await inscrever(reg, chave);
         desenhar();
       });

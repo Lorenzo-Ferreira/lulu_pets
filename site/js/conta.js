@@ -1,6 +1,6 @@
 // Página /conta: cadastro do cliente e seus agendamentos.
-import { sb, configurado, sessaoAtual, apiLogado, destino, linkEntrar } from './sessao.js?v=20261222a';
-import { montarAvisos } from './avisos-aparelho.js?v=20261222a';
+import { sb, configurado, sessaoAtual, apiLogado, destino, linkEntrar } from './sessao.js?v=20261222b';
+import { montarAvisos } from './avisos-aparelho.js?v=20261222b';
 
 const $ = (s) => document.querySelector(s);
 const mostrar = (el, sim = true) => el.classList.toggle('escondido', !sim);
@@ -48,13 +48,9 @@ async function iniciar() {
 function abrirPerfil() {
   const p = conta.perfil;
   $('#t-perfil').textContent = p ? 'Seus dados' : 'Complete seu cadastro';
-  $('#perfil-intro').textContent = p
-    ? 'Mude o que precisar e salve.'
-    : 'Só na primeira vez. Depois, é só escolher o horário.';
   $('#p-nome').value = p?.nome || '';
   tel.value = telBonito(p?.telefone);
   $('#p-pet').value = p?.nome_pet || '';
-  $('#p-email').textContent = conta.email;
   mostrar($('#p-cancelar-caixa'), !!p);
   mostrar($('#tela-conta'), false);
   mostrar($('#tela-perfil'));
@@ -102,7 +98,6 @@ function itemAgendamento(a, futuro) {
     <div>
       <p class="quando">${util.esc(quando)}${status}</p>
       <p class="det">${util.esc(a.nome_pet)} · ${util.esc(servico)} · ${util.reais(a.preco_total)}${a.forma_pagamento ? ` · ${util.PAGAMENTOS[a.forma_pagamento]}` : ''}</p>
-      ${futuro && a.forma_pagamento === 'pix' ? util.caixaPix(conta.chave_pix) : ''}
     </div>
     ${futuro ? `<button class="botao botao--secundario botao--pequeno botao--perigo" type="button" data-cancelar="${a.id}">Cancelar</button>` : ''}
   </li>`;
@@ -124,16 +119,14 @@ function desenharConta() {
   $('#proximos').innerHTML = proximos.length
     ? proximos.map((a) => itemAgendamento(a, true)).join('')
     : '<li class="passado"><p class="vazio">Nenhum horário marcado. <a href="/agendar/">Agendar agora</a></p></li>';
+  $('#pix-conta').innerHTML = proximos.length && conta.chave_pix ? util.caixaPix(conta.chave_pix) : '';
   $('#historico').innerHTML = resto.map((a) => itemAgendamento(a, false)).join('');
   mostrar($('#caixa-historico'), resto.length > 0);
   $('#lembrar').checked = conta.lembrar !== false;
   mostrar($('#tela-conta'));
   if (!avisosProntos) {
     avisosProntos = true;
-    montarAvisos($('#avisos-aparelho'), {
-      convite: 'Receba a confirmação e o lembrete de cada horário como notificação, além do e-mail.',
-      ligado: 'Ligados neste aparelho. Você recebe a confirmação, o lembrete e qualquer mudança no seu horário.',
-    });
+    montarAvisos($('#avisos-aparelho'));
   }
 }
 

@@ -13,7 +13,7 @@
   <link rel="manifest" href="/app.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="LuLu Pets">
-  <link rel="stylesheet" href="/css/estilos.css?v=20261222a">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261222b">
 </head>
 <body>
   <header class="topo">
@@ -62,7 +62,6 @@
           <img src="/img/icone-180.png" width="48" height="48" alt="">
           <div class="atalho__texto">
             <strong>Abra o painel com um toque</strong>
-            <p>Instale o aplicativo da LuLu Pets no celular. Pelo ícone, você cai direto aqui.</p>
           </div>
           <div class="atalho__acoes"><button class="botao botao--primario botao--pequeno" type="button" data-instalar>Como instalar</button></div>
         </div>
@@ -94,7 +93,6 @@
         <div class="mensagem mensagem--erro" id="erro-financeiro" role="alert"></div>
 
         <dl class="placar" id="placar"></dl>
-        <p class="dica-painel">Um atendimento conta sozinho quando o horário termina. Se o cliente não apareceu, abra o dia na Agenda e toque em "Não veio".</p>
 
         <div class="periodo">
           <fieldset class="periodo__tipos">
@@ -145,7 +143,6 @@
       <!-- Horários -->
       <section role="tabpanel" id="p-horarios" aria-labelledby="aba-horarios" class="escondido">
         <h2>Horário de funcionamento</h2>
-        <p style="color:var(--texto-suave)">O site só oferece horários dentro destes períodos. O último horário oferecido é o que termina até a hora de fechar.</p>
         <form id="form-horario">
           <div class="rolavel">
             <table class="tabela">
@@ -158,8 +155,7 @@
             <div class="campo"><label for="cfg-intervalo">De quanto em quanto tempo oferecer horários</label>
               <select id="cfg-intervalo"><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="60">1 hora</option></select></div>
             <div class="campo"><label for="cfg-antecedencia">Antecedência mínima (minutos)</label>
-              <input type="number" id="cfg-antecedencia" min="0" max="2880" step="15">
-              <p class="dica">Ex.: 60 = ninguém marca para daqui a menos de 1 hora.</p></div>
+              <input type="number" id="cfg-antecedencia" min="0" max="2880" step="15"></div>
             <div class="campo"><label for="cfg-dias">Até quantos dias à frente pode marcar</label>
               <input type="number" id="cfg-dias" min="1" max="120"></div>
           </div>
@@ -168,7 +164,6 @@
         </form>
 
         <h2 style="margin-top:var(--e8)">Folgas e bloqueios</h2>
-        <p style="color:var(--texto-suave)">Feriado, folga, consulta médica... Nesses horários o site não deixa ninguém marcar.</p>
         <form id="form-bloqueio" class="etapa">
           <div class="grade-2">
             <div class="campo"><label for="bl-data">Dia</label><input type="date" id="bl-data" required></div>
@@ -188,28 +183,24 @@
       <!-- Serviços e preços -->
       <section role="tabpanel" id="p-precos" aria-labelledby="aba-precos" class="escondido">
         <h2>Serviços e preços</h2>
-        <p style="color:var(--texto-suave)">O que você mudar aqui aparece no site na hora (pode levar até 1 minuto).</p>
         <div class="mensagem" id="msg-precos" role="status"></div>
         <div class="rolavel">
           <table class="tabela">
-            <thead><tr><th>Serviço</th><th>Descrição</th><th>Preço (R$)</th><th>Duração (min)</th><th>No site?</th><th></th></tr></thead>
+            <thead><tr><th>Serviço</th><th>Descrição</th><th>Preço (R$)</th><th>Duração (minutos)</th><th>No site?</th><th></th></tr></thead>
             <tbody id="linhas-precos"></tbody>
           </table>
         </div>
-        <p style="color:var(--texto-suave);font-size:.875rem;margin:var(--e3) 0 0">Duração em minutos: 1h = 60, 1h30 = 90, 2h = 120, 2h30 = 150.</p>
 
         <form class="etapa" id="form-pix" style="margin-top:var(--e6)">
           <h3 style="margin-top:0">Chave Pix</h3>
           <div class="campo"><label for="pix-chave">Chave que o cliente vê ao escolher Pix</label>
-            <input type="text" id="pix-chave" maxlength="100" autocomplete="off" aria-describedby="pix-dica">
-            <p class="dica" id="pix-dica">Se for telefone, escreva com o DDD entre parênteses. Ex.: (31) 91234-5678.</p></div>
+            <input type="text" id="pix-chave" maxlength="100" autocomplete="off"></div>
           <div class="mensagem" id="msg-pix" role="status"></div>
           <button class="botao botao--primario" type="submit">Salvar chave</button>
         </form>
 
         <form class="etapa" id="form-servico" style="margin-top:var(--e6)" novalidate>
           <h3 style="margin-top:0">Adicionar serviço</h3>
-          <p style="color:var(--texto-suave);margin-top:0">Ele aparece no site e no agendamento assim que você salvar.</p>
           <div class="grade-2">
             <div class="campo"><label for="s-especie">Para</label>
               <select id="s-especie" required><option value="cao">Cães</option><option value="gato">Gatos</option></select></div>
@@ -237,13 +228,13 @@
         <div class="campo"><label for="n-data">Dia</label><input type="date" id="n-data" required></div>
         <div class="campo"><label for="n-hora">Hora</label><input type="time" id="n-hora" step="300" required></div>
       </div>
-      <p class="dica" id="n-livres" style="margin:-8px 0 var(--e4);color:var(--texto-suave);font-size:.875rem"></p>
+      <div class="campo"><span class="rotulo">Horários livres</span><div class="livres" id="n-livres"></div></div>
       <div class="grade-2">
         <div class="campo"><label for="n-nome">Tutor</label><input type="text" id="n-nome" maxlength="80" required></div>
         <div class="campo"><label for="n-pet">Pet</label><input type="text" id="n-pet" maxlength="60" required></div>
       </div>
       <div class="campo"><label for="n-tel">WhatsApp com DDD</label><input type="tel" id="n-tel" inputmode="tel" required></div>
-      <div class="campo"><label for="n-email">E-mail do cliente <span style="font-weight:600;color:var(--texto-suave)">(opcional)</span></label><input type="email" id="n-email" maxlength="120" autocomplete="off" aria-describedby="n-email-dica"><p class="dica" id="n-email-dica">Se preencher, o cliente recebe a confirmação e o lembrete por e-mail.</p></div>
+      <div class="campo"><label for="n-email">E-mail do cliente <span style="font-weight:600;color:var(--texto-suave)">(opcional)</span></label><input type="email" id="n-email" maxlength="120" autocomplete="off"></div>
       <div class="campo"><label for="n-pagamento">Forma de pagamento</label><select id="n-pagamento">
         <option value="">Não informada</option><option value="credito">Crédito</option><option value="debito">Débito</option><option value="dinheiro">Dinheiro</option><option value="pix">Pix</option></select></div>
       <div class="campo"><label for="n-obs">Observação</label><input type="text" id="n-obs" maxlength="500"></div>
@@ -273,10 +264,10 @@
     </form>
   </dialog>
 
-  <script src="/js/config.js?v=20261222a"></script>
-  <script src="/js/comum.js?v=20261222a"></script>
-  <script src="/js/menu-conta.js?v=20261222a"></script>
-  <script src="/js/app.js?v=20261222a"></script>
-  <script type="module" src="/js/painel.js?v=20261222a"></script>
+  <script src="/js/config.js?v=20261222b"></script>
+  <script src="/js/comum.js?v=20261222b"></script>
+  <script src="/js/menu-conta.js?v=20261222b"></script>
+  <script src="/js/app.js?v=20261222b"></script>
+  <script type="module" src="/js/painel.js?v=20261222b"></script>
 </body>
 </html>

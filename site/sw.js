@@ -4,9 +4,9 @@
 // O app é o próprio site: páginas, preços e horários vêm SEMPRE da internet.
 // Só imagens, letras e a página "sem internet" ficam guardadas no aparelho,
 // para nunca mostrar um horário que já foi ocupado.
-const VERSAO = 'lulu-20261222a';
+const VERSAO = 'lulu-20261222b';
 const SEM_INTERNET = '/offline/';
-const GUARDAR = [SEM_INTERNET, '/css/estilos.css?v=20261222a', '/img/logo.svg', '/img/recortes/gatinho.webp',
+const GUARDAR = [SEM_INTERNET, '/css/estilos.css?v=20261222b', '/img/logo.svg', '/img/recortes/gatinho.webp',
   '/fontes/bagel-fat-one.woff2', '/fontes/rubik.woff2'];
 
 self.addEventListener('install', (e) => {

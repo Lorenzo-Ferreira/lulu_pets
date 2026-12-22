@@ -1,9 +1,9 @@
 // Painel da dona: agenda, avisos, horários e preços.
 // Fala direto com o Supabase usando o login dela; as regras de quem pode
 // ver e mudar o quê estão no banco (supabase/schema.sql).
-import { iniciarFinanceiro } from './financeiro.js?v=20261222a';
-import { sb, apiLogado } from './sessao.js?v=20261222a';
-import { montarAvisos } from './avisos-aparelho.js?v=20261222a';
+import { iniciarFinanceiro } from './financeiro.js?v=20261222b';
+import { sb, apiLogado } from './sessao.js?v=20261222b';
+import { montarAvisos } from './avisos-aparelho.js?v=20261222b';
 
 const L = window.LULU;
 const $ = (s) => document.querySelector(s);
@@ -54,8 +54,6 @@ async function iniciar() {
   util.lembrarDona(true); // o menu do site passa a mostrar "Painel"
   util.desenharConta();
   montarAvisos($('#avisos-aparelho'), {
-    convite: 'Receba uma notificação a cada agendamento ou cancelamento, mesmo com o painel fechado.',
-    ligado: 'Ligados neste aparelho. Você recebe cada agendamento e cancelamento.',
     // Depois de ligado, o cartão sai da frente da agenda e vai para a aba Avisos.
     aoMudar: (ligado) => $(ligado ? '#p-avisos .barra' : '#p-agenda .barra')[ligado ? 'after' : 'before']($('#avisos-aparelho')),
   });
@@ -239,16 +237,27 @@ $('#n-servico').addEventListener('change', atualizarAdicionalNovo);
 $('#n-adicional').addEventListener('change', sugerirLivres);
 $('#n-data').addEventListener('change', sugerirLivres);
 
+let pedidoLivres = 0;
 async function sugerirLivres() {
   const servico = $('#n-servico').value, data = $('#n-data').value;
   if (!servico || !data) return;
   const extra = $('#n-adicional').checked ? adicionalDoServico(servico)?.id : null;
+  const pedido = ++pedidoLivres;
   const { data: livres } = await sb.rpc('horarios_livres', { p_servico: servico, p_data: data, p_adicional: extra });
+  if (pedido !== pedidoLivres) return; // já trocaram o serviço ou o dia
   const horas = (livres || []).map((l) => l.hora.slice(0, 5));
-  $('#n-livres').textContent = horas.length
-    ? `Livres no site: ${horas.join(', ')}. Você também pode encaixar em outro horário, se não bater com nenhum agendamento.`
-    : 'Nenhum horário livre pela grade do site neste dia. Ainda dá para encaixar manualmente se não bater com outro agendamento.';
+  $('#n-livres').innerHTML = horas.map((h) => `<button type="button" data-hora="${h}">${h}</button>`).join('')
+    || '<span class="vazio">Nenhum neste dia.</span>';
+  marcarHora();
 }
+// Tocar em um horário livre preenche a hora. Dá para digitar outra, para encaixe.
+const marcarHora = () => document.querySelectorAll('#n-livres [data-hora]').forEach((b) =>
+  b.setAttribute('aria-pressed', b.dataset.hora === $('#n-hora').value));
+$('#n-hora').addEventListener('input', marcarHora);
+$('#n-livres').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-hora]');
+  if (b) { $('#n-hora').value = b.dataset.hora; marcarHora(); }
+});
 
 $('#form-novo').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -362,6 +371,14 @@ async function carregarBloqueios() {
     </li>`).join('');
 }
 
+// Quantos agendamentos confirmados caem dentro de um bloqueio novo.
+async function marcadosNoBloqueio(b) {
+  const de = b.inicio ? `${b.data}T${b.inicio}:00-03:00` : inicioDoDia(b.data);
+  const ate = b.fim ? `${b.data}T${b.fim}:00-03:00` : inicioDoDia(util.somaDias(b.data, 1));
+  const { data } = await sb.from('agendamentos').select('id').eq('status', 'confirmado').lt('inicio', ate).gt('fim', de);
+  return data?.length || 0;
+}
+
 $('#bl-dia-todo').addEventListener('change', (e) => mostrar($('#bl-horas'), !e.target.checked));
 $('#form-bloqueio').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -377,7 +394,10 @@ $('#form-bloqueio').addEventListener('submit', async (e) => {
     return avisar($('#msg-bloqueio'), 'Confira as horas: o fim precisa ser depois do início.', false);
   }
   const { error } = await sb.from('bloqueios').insert(novo);
-  avisar($('#msg-bloqueio'), error ? traduz(error) : 'Bloqueado. Agendamentos que já existiam continuam valendo: confira a agenda do dia.', !error);
+  const jaMarcados = error ? 0 : await marcadosNoBloqueio(novo);
+  avisar($('#msg-bloqueio'), error ? traduz(error)
+    : jaMarcados ? `Bloqueado, mas ${jaMarcados === 1 ? 'há 1 horário já marcado' : `há ${jaMarcados} horários já marcados`} nesse período. Veja na Agenda se precisa cancelar.`
+    : 'Bloqueado.', !error && !jaMarcados);
   if (!error) { e.target.reset(); mostrar($('#bl-horas'), false); carregarBloqueios(); }
 });
 $('#lista-bloqueios').addEventListener('click', async (e) => {
@@ -424,9 +444,21 @@ async function carregarPix() {
   const { data } = await sb.from('configuracoes').select('chave_pix').eq('id', 1).single();
   if (data) $('#pix-chave').value = data.chave_pix;
 }
+// Telefone digitado sem parênteses vira (31) 91234-5678, para o botão de copiar
+// mandar a chave como os bancos esperam. CPF tem os mesmos 11 números, mas os
+// dois últimos seguem uma conta: se ela fecha, fica como está.
+function arrumarChave(chave) {
+  const n = chave.replace(/^\+55/, '').replace(/\D/g, '');
+  if (!/^[\d\s()+-]+$/.test(chave) || !/^[1-9]\d9\d{8}$/.test(n)) return chave;
+  const digito = (t) => { let s = 0; for (let i = 0; i < t; i++) s += n[i] * (t + 1 - i); return String(((s * 10) % 11) % 10); };
+  const ehCpf = digito(9) === n[9] && digito(10) === n[10];
+  return ehCpf && !/[(+]/.test(chave) ? chave : `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}`;
+}
 $('#form-pix').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const { error } = await sb.from('configuracoes').update({ chave_pix: $('#pix-chave').value.trim() }).eq('id', 1);
+  const campo = $('#pix-chave');
+  campo.value = arrumarChave(campo.value.trim());
+  const { error } = await sb.from('configuracoes').update({ chave_pix: campo.value }).eq('id', 1);
   avisar($('#msg-pix'), error ? traduz(error) : 'Chave Pix salva. Já aparece no site (pode levar até 1 minuto).', !error);
 });
 

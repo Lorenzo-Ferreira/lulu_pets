@@ -84,7 +84,7 @@ export function iniciarFinanceiro(sb, traduz) {
         <dt>${nome}</dt>
         <dd class="placar__qtd">${d.atendimentos}<span> ${d.atendimentos === 1 ? 'atendimento' : 'atendimentos'}</span></dd>
         <dd class="placar__valor">${util.reais(d.entrou)}</dd>
-        <dd class="placar__resto">${d.marcados ? `Ainda ${d.marcados === 1 ? 'falta' : 'faltam'} ${d.marcados} (${util.reais(d.marcados_valor)})` : 'Nada mais marcado'}</dd>
+        <dd class="placar__resto">${d.marcados ? `Ainda ${d.marcados === 1 ? 'falta' : 'faltam'} ${d.marcados} (${util.reais(d.marcados_valor)})` : ''}</dd>
       </div>`;
     }).join('');
   }
@@ -110,10 +110,7 @@ export function iniciarFinanceiro(sb, traduz) {
   function desenharSaldo(r) {
     const entrou = Number(r.entrou), gastou = Number(r.gastou), sobra = entrou - gastou;
     const maior = Math.max(entrou, gastou, 1);
-    const extras = [
-      r.marcados ? `Ainda marcado neste período: ${atendimentos(r.marcados)} (${util.reais(r.marcados_valor)}).` : '',
-      r.faltas ? `${plural(r.faltas, 'cliente não veio', 'clientes não vieram')}.` : '',
-    ].filter(Boolean).join(' ');
+    const extras = r.faltas ? `${plural(r.faltas, 'cliente não veio', 'clientes não vieram')}.` : '';
     $('#saldo').innerHTML = `
       <p class="saldo"><span>${sobra < 0 ? 'Gastou a mais' : 'Sobrou'}</span><strong>${util.reais(Math.abs(sobra))}</strong></p>
       <ul class="barras-h">
