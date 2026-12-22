@@ -937,3 +937,87 @@ div.conta__caixa, .etapa.conta__caixa { margin-top: 118px; position: relative; }
   .atalho__acoes { grid-column: 1 / -1; }
 }
 @media (max-width: 380px) { .abas button { font-size: .6875rem; } }
+
+/* =====================================================================
+   Aplicativo: convites, passo a passo e avisos no celular
+   ===================================================================== */
+.no-app .so-site { display: none !important; } /* quem já está no app não vê convite */
+@media (pointer: fine) { .so-celular { display: none !important; } }
+
+.convite-app {
+  position: relative; display: grid; grid-template-columns: 1.15fr .85fr; align-items: end; gap: var(--e6);
+  background: var(--roxo); color: #fff; border-radius: var(--raio-g); padding: 0 var(--e7); overflow: hidden;
+  margin-bottom: 150px;
+}
+.convite-app__texto { padding: var(--e7) 0; align-self: center; }
+.convite-app .botao { background: var(--amarelo); color: var(--tinta); }
+.convite-app p { font-size: 1.1875rem; max-width: 44ch; }
+.convite-app .convite-app__nota { font-size: 1rem; margin: var(--e4) 0 0; }
+.convite-app__tela { width: min(100%, 300px); justify-self: center; margin-top: var(--e6); aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 0; border: 10px solid var(--tinta); border-bottom: 0; border-radius: 40px 40px 0 0; }
+@media (max-width: 760px) {
+  .convite-app { grid-template-columns: 1fr; padding: 0 var(--e5); gap: 0; }
+  .convite-app__texto { padding: var(--e6) 0 0; }
+  .convite-app__tela { width: 78%; aspect-ratio: 1; margin-top: var(--e5); }
+}
+
+.rodape__links { flex: 0 0 100%; display: flex; justify-content: center; gap: var(--e5); }
+.rodape__links a { color: #fff; padding: 10px 0; }
+
+dialog.janela--guia { width: min(860px, calc(100% - 32px)); }
+.janela__topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e4); margin-bottom: var(--e4); }
+.janela__topo h2 { margin: 0; font-size: clamp(1.625rem, 5vw, 2.25rem); }
+
+.guia__abas { display: flex; gap: 4px; padding: 5px; margin-bottom: var(--e5); background: var(--fundo-suave); border-radius: var(--raio-total); }
+.guia__abas button { flex: 1; min-height: 46px; padding: 0 6px; border: 0; border-radius: var(--raio-total); background: none; color: var(--texto); font: 700 1rem/1 var(--fonte-texto); cursor: pointer; }
+.guia__abas button[aria-pressed="true"] { background: var(--primaria); color: #fff; }
+.guia__direto { background: #FFF4D6; border-radius: var(--raio-m); padding: var(--e5); margin-bottom: var(--e5); }
+.guia__direto p { margin: var(--e3) 0 0; }
+.guia__corpo { display: grid; grid-template-columns: 300px 1fr; gap: var(--e6); align-items: start; }
+.guia__corpo--sem-video { grid-template-columns: 1fr; }
+.guia__video { text-align: center; }
+.guia__video video { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; border-radius: var(--raio-m); background: var(--primaria); }
+.guia__video .botao { margin-top: var(--e3); min-height: 44px; }
+.guia__passos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e4); counter-reset: g; }
+.guia__passos li { counter-increment: g; display: grid; grid-template-columns: 38px 1fr; gap: 2px var(--e3); line-height: 1.4; }
+.guia__passos li::before {
+  content: counter(g); grid-row: span 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  background: var(--amarelo); color: var(--tinta); font: 400 1.25rem/1 var(--fonte-titulo);
+}
+.guia__passos strong { align-self: center; min-height: 0; }
+.guia__passos span { grid-column: 2; color: var(--texto-suave); }
+.guia__nota { margin: var(--e5) 0 0; padding-top: var(--e4); border-top: 1px solid var(--borda); }
+@media (max-width: 640px) { dialog.janela--guia { width: 100%; } }
+@media (max-width: 700px) {
+  .guia__corpo { grid-template-columns: 1fr; gap: var(--e5); }
+  .guia__video video { width: min(100%, 300px); margin-inline: auto; }
+}
+
+.avisos { display: flex; align-items: center; gap: var(--e4); background: var(--fundo-suave); border-radius: var(--raio-m); padding: var(--e4); margin-bottom: var(--e5); }
+.painel .avisos { background: #fff; }
+.avisos__sino { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--rosa); color: var(--tinta); }
+.avisos__texto { flex: 1; min-width: 0; }
+.avisos__texto p { margin: 2px 0 0; font-size: .9375rem; line-height: 1.4; }
+.avisos__texto .avisos__erro { color: var(--erro); }
+.avisos__erro:empty { display: none; }
+.caixa-check .suave { color: var(--texto-suave); font-size: .9375rem; }
+#t-avisos ~ .mensagem { margin: var(--e4) 0 0; }
+.conta__fim { display: flex; flex-wrap: wrap; gap: var(--e3) var(--e6); }
+.conta__fim .botao { min-height: 44px; }
+.conta__excluir { color: var(--erro); }
+@media (max-width: 560px) {
+  .avisos { flex-wrap: wrap; }
+  .avisos__texto { flex-basis: 60%; }
+  .avisos .botao { width: 100%; }
+}
+
+.pagina-guia { margin-bottom: var(--e5); }
+.agendar .etapa h3 { font-size: 1.25rem; margin: var(--e5) 0 var(--e2); }
+.texto-longo { max-width: 800px; }
+.texto-longo .etapa h2 { font-size: 1.625rem; margin: var(--e6) 0 var(--e3); display: block; }
+.texto-longo li { margin-bottom: var(--e2); }
+
+.sem-internet { min-height: 100vh; display: grid; place-items: center; padding: var(--e5); background: var(--roxo); color: #fff; text-align: center; }
+.sem-internet main { max-width: 420px; }
+.sem-internet img { width: 130px; margin: 0 auto var(--e5); }
+.sem-internet h1 { font-size: 2.25rem; }
+.sem-internet .botao { background: var(--amarelo); color: var(--tinta); }

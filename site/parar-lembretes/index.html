@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parar os lembretes · LuLu Pets</title>
+  <meta name="description" content="Deixe de receber o lembrete de 25 dias.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#5B2BD0">
+  <link rel="icon" href="/img/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/icone-180.png">
+  <link rel="preload" href="/fontes/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fontes/rubik.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="manifest" href="/app.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LuLu Pets">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261221f">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="container topo__linha">
+      <a class="marca" href="/"><img src="/img/logo.svg" width="2480" height="1155" alt="LuLu Pets"></a>
+      <nav class="menu" aria-label="Principal">
+        <a href="/#servicos">Preços</a>
+        <a class="botao botao--primario botao--pequeno" href="/agendar/">Agendar</a>
+        <div class="conta-menu" data-conta><a href="/entrar/">Entrar</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="conta">
+    <div class="container"><div class="conta__caixa"><section class="etapa">
+      <h1>Parar os lembretes?</h1>
+      <div id="pergunta">
+        <p>Você deixa de receber o aviso de que já faz 25 dias da última visita. A confirmação e o lembrete dos horários marcados continuam chegando.</p>
+        <button class="botao botao--primario" type="button" id="parar" style="width:100%">Parar de receber</button>
+        <p class="troca"><a href="/">Quero continuar recebendo</a></p>
+      </div>
+      <div class="mensagem mensagem--sucesso" id="ok" role="status"></div>
+      <div class="mensagem mensagem--erro" id="erro" role="alert"></div>
+    </section></div></div>
+  </main>
+
+  <footer class="rodape">
+    <div class="container rodape__linha">
+      <a class="marca" href="/"><img src="/img/logo-clara.svg" width="2480" height="1155" alt="LuLu Pets"></a>
+      <span>Banho e tosa · <span data-endereco>Barreiro, Contagem (MG)</span></span>
+      <span>© <span data-ano>2026</span> LuLu Pets</span>
+      <span class="rodape__links"><a href="/instalar/" class="so-site">Instalar aplicativo</a><a href="/privacidade/">Privacidade</a></span>
+      <span class="rodape__autor">Desenvolvido por Lorenzo Ferreira S. Simão</span>
+    </div>
+  </footer>
+
+  <script src="/js/config.js?v=20261221f"></script>
+  <script src="/js/comum.js?v=20261221f"></script>
+  <script src="/js/menu-conta.js?v=20261221f"></script>
+  <script src="/js/app.js?v=20261221f"></script>
+  <script>
+    document.getElementById('parar').addEventListener('click', async (e) => {
+      const b = e.target, erro = document.getElementById('erro');
+      b.disabled = true; erro.textContent = '';
+      try {
+        const t = new URLSearchParams(location.search).get('t') || '';
+        await util.api(`/api/retorno?t=${encodeURIComponent(t)}`, { method: 'POST' });
+        document.getElementById('pergunta').classList.add('escondido');
+        document.getElementById('ok').textContent = 'Pronto. Você não recebe mais esse lembrete. Para voltar a receber, ligue de novo em Minha conta.';
+      } catch (err) { erro.textContent = err.message; b.disabled = false; }
+    });
+  </script>
+</body>
+</html>

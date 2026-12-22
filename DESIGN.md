@@ -63,3 +63,12 @@ Primeira tela mostra título, botões e o cachorro. O botão Agendar fica sempre
 
 Roxo é sempre "entrou", laranja é sempre "gastou" e turquesa é contagem de atendimentos.
 Valor sempre escrito ao lado da barra: laranja e turquesa sozinhos têm pouco contraste no branco.
+
+## Aplicativo, vídeo e e-mail
+
+- O aplicativo é o próprio site instalado: mesmo visual, barra de status roxa, ícone do cachorro.
+- `img/icones-app.svg`: ícones do guia de instalação e dos avisos. `img/icone-aviso.png`: patinha branca
+  que o Android mostra na barra de notificações (só o contorno conta).
+- Vídeos de instalação: roxo de fundo, um passo por vez, legenda na tela e sem som.
+- E-mail de 25 dias: topo com logo, cachorro e espuma (`img/email/topo.png`), botão amarelo e
+  texto escuro. Usa fonte comum do sistema, porque leitores de e-mail não carregam as do site.

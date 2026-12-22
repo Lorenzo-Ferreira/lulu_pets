@@ -10,7 +10,10 @@
   <link rel="apple-touch-icon" href="/img/icone-180.png">
   <link rel="preload" href="/fontes/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fontes/rubik.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/estilos.css?v=20261221e">
+  <link rel="manifest" href="/app.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LuLu Pets">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261221f">
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -125,6 +128,7 @@
           <p style="font-weight:800;margin-bottom:var(--e2)">Confirmação enviada</p>
           <p style="color:var(--texto-suave);font-size:.9375rem;margin:0">Mandamos os detalhes para <strong id="ok-email"></strong>. Você também recebe um lembrete por e-mail antes do horário. Precisa desmarcar? É só entrar em <a href="/conta/">Minha conta</a>.</p>
         </div>
+        <p class="so-site" style="margin:0 0 var(--e5)">Quer o lembrete como notificação? <a href="/instalar/" data-instalar>Instale o aplicativo</a>.</p>
         <div class="hero__acoes" style="justify-content:center">
           <a class="botao botao--primario" id="ok-whats" href="#" target="_blank" rel="noopener">Mandar o comprovante no WhatsApp</a>
           <a class="botao botao--secundario" href="/conta/">Ver meus horários</a>
@@ -133,9 +137,10 @@
     </div>
   </main>
 
-  <script src="/js/config.js?v=20261221e"></script>
-  <script src="/js/comum.js?v=20261221e"></script>
-  <script src="/js/menu-conta.js?v=20261221e"></script>
-  <script type="module" src="/js/agendar.js?v=20261221e"></script>
+  <script src="/js/config.js?v=20261221f"></script>
+  <script src="/js/comum.js?v=20261221f"></script>
+  <script src="/js/menu-conta.js?v=20261221f"></script>
+  <script src="/js/app.js?v=20261221f"></script>
+  <script type="module" src="/js/agendar.js?v=20261221f"></script>
 </body>
 </html>

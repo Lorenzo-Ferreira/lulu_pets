@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#5B2BD0">
+  <title>LuLu Pets</title>
+  <link rel="manifest" href="/app.webmanifest">
+  <style>body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #5B2BD0; } a { color: #fff; }</style>
+  <script>
+    // Primeira tela do aplicativo: cada pessoa cai no lugar certo.
+    // Só decide o caminho; quem libera o acesso ao painel é o banco.
+    (function () {
+      var destino = '/';
+      try {
+        var logado = Object.keys(localStorage).some(function (k) { return /^sb-.+-auth-token$/.test(k); });
+        if (logado) destino = localStorage.getItem('lulu-dona') === '1' ? '/painel/' : '/conta/';
+      } catch (e) { /* sem localStorage: vai para o início */ }
+      location.replace(destino);
+    })();
+  </script>
+</head>
+<body><noscript><a href="/">Abrir a LuLu Pets</a></noscript></body>
+</html>

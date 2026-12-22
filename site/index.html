@@ -15,7 +15,10 @@
   <link rel="preload" href="/fontes/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fontes/rubik.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="/img/recortes/capa.webp" imagesrcset="/img/recortes/capa-p.webp 560w, /img/recortes/capa.webp 900w" imagesizes="(max-width: 900px) 78vw, 540px" type="image/webp">
-  <link rel="stylesheet" href="/css/estilos.css?v=20261221e">
+  <link rel="manifest" href="/app.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LuLu Pets">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261221f">
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -226,6 +229,21 @@
       </div>
     </section>
 
+    <!-- ============ Aplicativo (some para quem já instalou) ============ -->
+    <section class="container so-site" id="aplicativo" aria-labelledby="titulo-app">
+      <div class="convite-app">
+        <div class="convite-app__texto">
+          <h2 id="titulo-app">A LuLu Pets na tela do seu celular</h2>
+          <p>Instale o aplicativo, de graça, para agendar com um toque e receber o lembrete como notificação. São os mesmos horários e a mesma conta do site.</p>
+          <div class="hero__acoes">
+            <a class="botao botao--primario" href="/instalar/" data-instalar><svg class="icone" aria-hidden="true"><use href="/img/icones-app.svg#celular"/></svg>Ver como instalar</a>
+          </div>
+          <p class="convite-app__nota">Prefere o site? Ele continua completo.</p>
+        </div>
+        <img class="convite-app__tela" src="/img/app-tela.webp" width="600" height="1000" alt="Tela do aplicativo com os próximos horários do pet" loading="lazy">
+      </div>
+    </section>
+
     <!-- ============ Chamada final ============ -->
     <section class="container" aria-labelledby="titulo-chamada">
       <div class="chamada">
@@ -247,13 +265,15 @@
       <a class="marca" href="/"><img src="/img/logo-clara.svg" width="2480" height="1155" alt="LuLu Pets"></a>
       <span>Banho e tosa · <span data-endereco>Barreiro, Contagem (MG)</span></span>
       <span>© <span data-ano>2026</span> LuLu Pets</span>
+      <span class="rodape__links"><a href="/instalar/" class="so-site">Instalar aplicativo</a><a href="/privacidade/">Privacidade</a></span>
       <span class="rodape__autor">Desenvolvido por Lorenzo Ferreira S. Simão</span>
     </div>
   </footer>
 
-  <script src="/js/config.js?v=20261221e"></script>
-  <script src="/js/comum.js?v=20261221e"></script>
-  <script src="/js/menu-conta.js?v=20261221e"></script>
-  <script src="/js/inicio.js?v=20261221e" defer></script>
+  <script src="/js/config.js?v=20261221f"></script>
+  <script src="/js/comum.js?v=20261221f"></script>
+  <script src="/js/menu-conta.js?v=20261221f"></script>
+  <script src="/js/app.js?v=20261221f"></script>
+  <script src="/js/inicio.js?v=20261221f" defer></script>
 </body>
 </html>

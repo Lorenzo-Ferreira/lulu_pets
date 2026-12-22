@@ -10,10 +10,10 @@
   <link rel="apple-touch-icon" href="/img/icone-180.png">
   <link rel="preload" href="/fontes/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fontes/rubik.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="manifest" href="/painel/app.webmanifest">
+  <link rel="manifest" href="/app.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="LuLu Painel">
-  <link rel="stylesheet" href="/css/estilos.css?v=20261221e">
+  <meta name="apple-mobile-web-app-title" content="LuLu Pets">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261221f">
 </head>
 <body>
   <header class="topo">
@@ -58,17 +58,15 @@
 
       <!-- Agenda -->
       <section role="tabpanel" id="p-agenda" aria-labelledby="aba-agenda">
-        <div class="atalho escondido" id="atalho">
+        <div class="atalho so-site so-celular">
           <img src="/img/icone-180.png" width="48" height="48" alt="">
           <div class="atalho__texto">
             <strong>Abra o painel com um toque</strong>
-            <p id="atalho-texto">Coloque o ícone da LuLu Pets na tela do celular, como um aplicativo.</p>
+            <p>Instale o aplicativo da LuLu Pets no celular. Pelo ícone, você cai direto aqui.</p>
           </div>
-          <div class="atalho__acoes">
-            <button class="botao botao--primario botao--pequeno" type="button" id="atalho-criar">Criar atalho</button>
-            <button class="botao botao--discreto" type="button" id="atalho-fechar">Agora não</button>
-          </div>
+          <div class="atalho__acoes"><button class="botao botao--primario botao--pequeno" type="button" data-instalar>Como instalar</button></div>
         </div>
+        <div class="avisos escondido" id="avisos-aparelho"></div>
         <div class="barra barra--agenda">
           <button class="botao-icone" type="button" id="dia-anterior" aria-label="Dia anterior"><svg class="icone" aria-hidden="true"><use href="/img/icones.svg#esquerda"/></svg></button>
           <h2 id="titulo-dia" aria-live="polite">Hoje</h2>
@@ -81,6 +79,7 @@
         </div>
         <label class="caixa-check" style="margin-bottom:var(--e4)"><input type="checkbox" id="mostrar-cancelados"> Mostrar cancelados</label>
         <div class="mensagem mensagem--erro" id="erro-agenda" role="alert"></div>
+        <div class="mensagem mensagem--info" id="ok-agenda" role="status"></div>
         <ul class="agenda-lista" id="lista-agenda"></ul>
         <p class="total-dia" id="total-dia"></p>
       </section>
@@ -263,9 +262,10 @@
     </form>
   </dialog>
 
-  <script src="/js/config.js?v=20261221e"></script>
-  <script src="/js/comum.js?v=20261221e"></script>
-  <script src="/js/menu-conta.js?v=20261221e"></script>
-  <script type="module" src="/js/painel.js?v=20261221e"></script>
+  <script src="/js/config.js?v=20261221f"></script>
+  <script src="/js/comum.js?v=20261221f"></script>
+  <script src="/js/menu-conta.js?v=20261221f"></script>
+  <script src="/js/app.js?v=20261221f"></script>
+  <script type="module" src="/js/painel.js?v=20261221f"></script>
 </body>
 </html>

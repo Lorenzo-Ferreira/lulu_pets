@@ -30,7 +30,7 @@ async function gmail() {
 
 // Manda um e-mail. Devolve true se o provedor aceitou. Nunca lança erro:
 // quem chama decide o que fazer quando falha.
-export async function enviarEmail({ para, assunto, html }) {
+export async function enviarEmail({ para, assunto, html, texto, cabecalhos }) {
   const lista = [].concat(para).flatMap((s) => String(s).split(',')).map((s) => s.trim()).filter(Boolean);
   if (!lista.length) return false;
 
@@ -39,7 +39,7 @@ export async function enviarEmail({ para, assunto, html }) {
     if (g) {
       await g.sendMail({
         from: { name: LOJA.nome, address: process.env.GMAIL_USUARIO },
-        to: lista, subject: assunto, html,
+        to: lista, subject: assunto, html, text: texto, headers: cabecalhos,
       });
       return true;
     }
@@ -54,7 +54,7 @@ export async function enviarEmail({ para, assunto, html }) {
       headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from: process.env.EMAIL_REMETENTE || `${LOJA.nome} <onboarding@resend.dev>`,
-        to: lista, subject: assunto, html,
+        to: lista, subject: assunto, html, text: texto, headers: cabecalhos,
       }),
     });
     if (!resp.ok) console.error('Resend recusou o e-mail', resp.status, await resp.text());

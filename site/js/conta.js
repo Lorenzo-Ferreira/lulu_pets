@@ -1,10 +1,11 @@
 // Página /conta: cadastro do cliente e seus agendamentos.
-import { sb, configurado, sessaoAtual, apiLogado, destino, linkEntrar } from './sessao.js?v=20261221e';
+import { sb, configurado, sessaoAtual, apiLogado, destino, linkEntrar } from './sessao.js?v=20261221f';
+import { montarAvisos } from './avisos-aparelho.js?v=20261221f';
 
 const $ = (s) => document.querySelector(s);
 const mostrar = (el, sim = true) => el.classList.toggle('escondido', !sim);
 const params = new URLSearchParams(location.search);
-let conta;
+let conta, avisosProntos = false;
 
 function telBonito(t) {
   const n = String(t || '');
@@ -124,8 +125,57 @@ function desenharConta() {
     : '<li class="passado"><p class="vazio">Nenhum horário marcado. <a href="/agendar/">Agendar agora</a></p></li>';
   $('#historico').innerHTML = resto.map((a) => itemAgendamento(a, false)).join('');
   mostrar($('#caixa-historico'), resto.length > 0);
+  $('#lembrar').checked = conta.lembrar !== false;
   mostrar($('#tela-conta'));
+  if (!avisosProntos) {
+    avisosProntos = true;
+    montarAvisos($('#avisos-aparelho'), {
+      convite: 'Receba a confirmação e o lembrete de cada horário como notificação, além do e-mail.',
+      ligado: 'Ligados neste aparelho. Você recebe a confirmação, o lembrete e qualquer mudança no seu horário.',
+    });
+  }
 }
+
+// Voltou para o app ou para a aba? Mostra o que mudou enquanto isso
+// (ex.: um horário cancelado pela loja ou marcado em outro aparelho).
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || $('#tela-conta').classList.contains('escondido')) return;
+  if (document.querySelector('[data-confirmar], dialog[open]')) return;
+  try {
+    conta = await apiLogado('/api/conta');
+    if (!$('#tela-conta').classList.contains('escondido')) desenharConta();
+  } catch { /* sem internet: fica como está */ }
+});
+
+// ---------- Lembrete de 25 dias ----------
+$('#lembrar').addEventListener('change', async (ev) => {
+  const c = ev.target;
+  $('#lembrar-erro').textContent = '';
+  c.disabled = true;
+  try {
+    await apiLogado('/api/conta', { method: 'POST', body: JSON.stringify({ lembrar: c.checked }) });
+    conta.lembrar = c.checked;
+  } catch (e) {
+    c.checked = !c.checked;
+    $('#lembrar-erro').textContent = e.message;
+  } finally { c.disabled = false; }
+});
+
+// ---------- Excluir conta ----------
+const janelaExcluir = $('#janela-excluir');
+$('#excluir').addEventListener('click', () => { $('#ex-erro').textContent = ''; janelaExcluir.showModal(); });
+$('#ex-nao').addEventListener('click', () => janelaExcluir.close());
+$('#ex-sim').addEventListener('click', async (ev) => {
+  const b = ev.target;
+  b.disabled = true; b.textContent = 'Excluindo...';
+  try {
+    await apiLogado('/api/conta', { method: 'DELETE', body: JSON.stringify({ confirmar: 'EXCLUIR' }) });
+    await util.sairDaConta('/privacidade/?excluida=1');
+  } catch (e) {
+    $('#ex-erro').textContent = e.message;
+    b.disabled = false; b.textContent = 'Excluir para sempre';
+  }
+});
 
 // Cancelar pede um segundo toque para confirmar.
 $('#proximos').addEventListener('click', async (ev) => {

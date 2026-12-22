@@ -1,10 +1,9 @@
 // Painel da dona: agenda, avisos, horários e preços.
 // Fala direto com o Supabase usando o login dela; as regras de quem pode
 // ver e mudar o quê estão no banco (supabase/schema.sql).
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-import { iniciarFinanceiro } from './financeiro.js?v=20261221e';
-import { oferecerAtalho } from './atalho.js?v=20261221e';
+import { iniciarFinanceiro } from './financeiro.js?v=20261221f';
+import { sb, apiLogado } from './sessao.js?v=20261221f';
+import { montarAvisos } from './avisos-aparelho.js?v=20261221f';
 
 const L = window.LULU;
 const $ = (s) => document.querySelector(s);
@@ -30,9 +29,10 @@ if (L.supabaseUrl.includes('SEU-PROJETO')) {
   throw new Error('config');
 }
 
-const sb = createClient(L.supabaseUrl, L.supabaseChavePublica);
 let catalogo = { servicos: [], adicionais: [] };
-let diaAtual = util.hojeISO();
+// O link da notificação abre direto no dia do agendamento: /painel/?dia=2026-12-24
+const diaDoLink = new URLSearchParams(location.search).get('dia');
+let diaAtual = /^\d{4}-\d{2}-\d{2}$/.test(diaDoLink || '') ? diaDoLink : util.hojeISO();
 const financeiro = iniciarFinanceiro(sb, traduz);
 
 // =================== Login ===================
@@ -53,11 +53,21 @@ async function iniciar() {
   mostrar($('#tela-painel'));
   util.lembrarDona(true); // o menu do site passa a mostrar "Painel"
   util.desenharConta();
-  oferecerAtalho();
+  montarAvisos($('#avisos-aparelho'), {
+    convite: 'Receba uma notificação a cada agendamento ou cancelamento, mesmo com o painel fechado.',
+    ligado: 'Ligados neste aparelho. Você recebe cada agendamento e cancelamento.',
+    // Depois de ligado, o cartão sai da frente da agenda e vai para a aba Avisos.
+    aoMudar: (ligado) => $(ligado ? '#p-avisos .barra' : '#p-agenda .barra')[ligado ? 'after' : 'before']($('#avisos-aparelho')),
+  });
   await carregarCatalogo();
   abrirDia(diaAtual);
   carregarAvisos();
   setInterval(() => { carregarAvisos(); if (diaAtual === util.hojeISO()) abrirDia(diaAtual, true); }, 60_000);
+  // Voltou para o app ou para a aba: busca na hora o que mudou no site.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || document.querySelector('[data-certeza]')) return;
+    carregarCatalogo(); carregarAvisos(); abrirDia(diaAtual, true);
+  });
 }
 
 $('#form-login').addEventListener('submit', async (e) => {
@@ -171,8 +181,16 @@ $('#lista-agenda').addEventListener('click', async (e) => {
   }
   b.disabled = true;
   const { error } = await sb.rpc('cancelar_pelo_painel', { p_id: b.dataset.cancelar });
-  $('#erro-agenda').textContent = error ? traduz(error) : '';
-  abrirDia(diaAtual);
+  await abrirDia(diaAtual);
+  if (error) { $('#erro-agenda').textContent = traduz(error); return; }
+  // Avisa o cliente na hora. Se falhar, a tarefa automática avisa depois.
+  const ok = $('#ok-agenda');
+  try {
+    const { avisados } = await apiLogado('/api/avisar-cancelamento', { method: 'POST', body: JSON.stringify({ id: b.dataset.cancelar }) });
+    ok.textContent = avisados ? 'Cancelado. O cliente já foi avisado.'
+      : 'Cancelado. Este cliente não recebe aviso automático: fale com ele pelo WhatsApp.';
+  } catch { ok.textContent = 'Cancelado. O aviso para o cliente sai sozinho em até 15 minutos.'; }
+  setTimeout(() => { ok.textContent = ''; }, 12_000);
 });
 
 $('#dia-anterior').addEventListener('click', () => abrirDia(util.somaDias(diaAtual, -1)));

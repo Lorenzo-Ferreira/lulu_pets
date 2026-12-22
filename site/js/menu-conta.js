@@ -2,13 +2,16 @@
 // Fora da conta: Entrar e Cadastre-se. Dentro: quem está logado e como sair.
 // Só mostra o que está guardado neste aparelho; quem libera acesso é o banco.
 (function () {
-  const VERSAO = '20261221e';
+  const VERSAO = '20261221f';
   const ler = (chave) => { try { return JSON.parse(localStorage.getItem(chave)); } catch { return null; } };
   const chaveSessao = () => {
     try { return Object.keys(localStorage).find((k) => /^sb-.+-auth-token$/.test(k)); } catch { return undefined; }
   };
   const cliente = () => import(`/js/sessao.js?v=${VERSAO}`);
   const icone = (id) => `<svg class="icone" aria-hidden="true"><use href="/img/icones.svg#${id}"/></svg>`;
+
+  // Some sozinho para quem já está no aplicativo (classe no-app, em app.js).
+  const instalar = `<a href="/instalar/" data-instalar class="so-site"><svg class="icone" aria-hidden="true"><use href="/img/icones-app.svg#celular"/></svg>Instalar aplicativo</a>`;
 
   // O nome vem do cadastro; antes de ele carregar, usa o começo do e-mail.
   util.lembrarNome = (email, nome) => {
@@ -18,6 +21,8 @@
 
   // Sai só deste aparelho: o celular da dona não cai se ela sair no computador.
   util.sairDaConta = async (destino) => {
+    // Desliga as notificações antes; se a internet travar, sai mesmo assim.
+    await Promise.race([util.desligarAparelho?.(), new Promise((r) => setTimeout(r, 3000))]);
     try { await (await cliente()).sb.auth.signOut({ scope: 'local' }); } catch { /* sem internet: apaga abaixo */ }
     try { [chaveSessao(), 'lulu-dona', 'lulu-nome'].forEach((k) => k && localStorage.removeItem(k)); } catch { /* sem localStorage */ }
     if (destino) location.replace(destino); else location.reload();
@@ -48,6 +53,7 @@
           <div class="conta-menu__lista" hidden>
             <a href="${entrar}">${icone('pessoa')}Já tenho conta</a>
             <a href="${criar}">${icone('mais')}Cadastre-se agora</a>
+            ${instalar}
           </div>`;
         return;
       }
@@ -62,6 +68,7 @@
           <p><small>Você está na conta de</small><strong>${util.esc(nome || curto)}</strong><span>${util.esc(email)}</span></p>
           ${dona && !noPainel ? `<a href="/painel/">${icone('grafico')}Painel da loja</a>` : ''}
           ${noPainel ? `<a href="/">${icone('pata')}Ver o site</a>` : `<a href="/conta/">${icone('calendario')}Meus horários e dados</a>`}
+          ${instalar}
           <button type="button" data-sair>${icone('sair')}Sair da conta</button>
         </div>`;
     });

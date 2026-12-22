@@ -2,6 +2,8 @@
 // GET           e-mail, cadastro (ou null) e agendamentos
 // PUT  {nome, telefone, pet}   salva o cadastro
 // POST {cancelar: id}          cancela um agendamento da própria pessoa
+// POST {lembrar: true|false}   liga ou desliga o lembrete de 25 dias
+// DELETE {confirmar: 'EXCLUIR'}  apaga a conta e os dados pessoais
 import { supabase, json, erro, avisarDona, usuarioLogado } from '../lib/comum.mjs';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -11,6 +13,7 @@ export default async (req) => {
   const usuario = await usuarioLogado(req);
   if (!usuario) return erro('Sua sessão expirou. Entre de novo.', 401);
   const eu = usuario.id;
+  const email = usuario.email.toLowerCase();
 
   try {
     if (req.method === 'GET') {
@@ -19,7 +22,8 @@ export default async (req) => {
         `agendamentos?select=id,servico_nome,adicional_nome,preco_total,nome_pet,inicio,status` +
         `&cliente_id=eq.${eu}&order=inicio.desc&limit=30`,
       );
-      return json({ email: usuario.email, perfil: perfil || null, agendamentos }, 200, SEM_CACHE);
+      const recusou = await supabase(`retorno_recusado?select=email&email=eq.${encodeURIComponent(email)}`);
+      return json({ email: usuario.email, lembrar: !recusou.length, perfil: perfil || null, agendamentos }, 200, SEM_CACHE);
     }
 
     let d;
@@ -37,6 +41,20 @@ export default async (req) => {
         prefer: 'resolution=merge-duplicates',
         body: { user_id: eu, nome, telefone, nome_pet: pet, atualizado_em: new Date().toISOString() },
       });
+      return json({ ok: true });
+    }
+
+    if (req.method === 'POST' && typeof d.lembrar === 'boolean') {
+      if (d.lembrar) await supabase(`retorno_recusado?email=eq.${encodeURIComponent(email)}`, { method: 'DELETE' });
+      else await supabase('retorno_recusado?on_conflict=email', { method: 'POST', prefer: 'resolution=ignore-duplicates', body: { email } });
+      return json({ ok: true });
+    }
+
+    if (req.method === 'DELETE') {
+      if (d.confirmar !== 'EXCLUIR') return erro('Confirme a exclusão da conta.');
+      const liberados = await supabase('rpc/excluir_conta', { method: 'POST', body: { p_user: eu } });
+      // Já sem nome, telefone ou e-mail: a dona só precisa saber que a vaga abriu.
+      for (const ag of liberados) await avisarDona('cancelado', ag);
       return json({ ok: true });
     }
 
@@ -58,6 +76,7 @@ export default async (req) => {
     if (e.codigo === 'nao_cancelavel') {
       return erro('Esse agendamento já foi cancelado ou já passou. Fale com a LuLu Pets pelo WhatsApp.', 409);
     }
+    if (e.codigo === 'conta_da_loja') return erro('Esta é a conta da loja e não pode ser excluída por aqui.', 403);
     console.error(e);
     return erro('Algo deu errado agora. Tente de novo em instantes.', 500);
   }

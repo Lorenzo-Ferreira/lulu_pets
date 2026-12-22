@@ -381,7 +381,8 @@ begin
   end if;
 
   update public.agendamentos
-     set status = 'cancelado', cancelado_em = now()
+     set status = 'cancelado', cancelado_em = now(),
+         cancelado_pelo_painel = true   -- o servidor avisa o cliente em seguida
    where id = p_id and status = 'confirmado'
   returning * into v_row;
 
@@ -527,3 +528,120 @@ revoke all on function public.resumo_financeiro(date, date) from public, anon;
 revoke all on function public.financeiro_por_mes(date, int) from public, anon;
 grant execute on function public.resumo_financeiro(date, date) to authenticated, service_role;
 grant execute on function public.financeiro_por_mes(date, int) to authenticated, service_role;
+
+-- =====================================================================
+-- Aplicativo (21/12/2026): notificações, exclusão de conta e o lembrete
+-- de 25 dias. O app usa as MESMAS tabelas do site.
+-- =====================================================================
+
+-- Celulares e computadores que aceitaram receber notificações.
+-- Só o servidor lê e escreve aqui (nem a dona vê pelo painel).
+create table if not exists public.aparelhos (
+  id        bigint generated always as identity primary key,
+  user_id   uuid not null references auth.users(id) on delete cascade,
+  endpoint  text not null unique check (char_length(endpoint) between 20 and 1000),
+  p256dh    text not null check (char_length(p256dh) between 20 and 200),
+  auth      text not null check (char_length(auth) between 8 and 100),
+  criado_em timestamptz not null default now()
+);
+create index if not exists aparelhos_user_idx on public.aparelhos (user_id);
+
+-- E-mails que pediram para não receber o lembrete de 25 dias.
+create table if not exists public.retorno_recusado (
+  email     text primary key check (email = lower(email)),
+  criado_em timestamptz not null default now()
+);
+
+alter table public.aparelhos        enable row level security;
+alter table public.retorno_recusado enable row level security;
+revoke all on public.aparelhos, public.retorno_recusado from anon, authenticated;
+grant select, insert, update, delete on public.aparelhos, public.retorno_recusado to service_role;
+
+alter table public.agendamentos add column if not exists cancelado_pelo_painel   boolean not null default false;
+alter table public.agendamentos add column if not exists cancelamento_avisado_em timestamptz;
+alter table public.agendamentos add column if not exists retorno_avisos          smallint not null default 0;
+alter table public.agendamentos add column if not exists retorno_avisado_em      timestamptz;
+create index if not exists agendamentos_aviso_cancelamento_idx on public.agendamentos (inicio)
+  where cancelado_pelo_painel and cancelamento_avisado_em is null;
+create index if not exists agendamentos_email_idx on public.agendamentos (email, fim desc)
+  where email is not null;
+
+-- Lembrete de 25 dias: escolhe quem deve receber hoje e já marca como
+-- enviado (assim duas execuções nunca mandam o mesmo aviso).
+-- Regras: conta a partir da última visita feita (sem "Não veio"); sai com
+-- 25, 50 e 75 dias; para se a pessoa já tem horário marcado ou pediu para
+-- não receber. Voltou ao pet shop? A contagem recomeça sozinha.
+create or replace function public.reservar_retornos(p_limite int default 15)
+returns setof public.agendamentos
+language sql volatile security definer set search_path = public
+as $$
+  with ultimas as (
+    select distinct on (email) id, email, telefone, fim, retorno_avisos, retorno_avisado_em
+      from public.agendamentos
+     where status = 'confirmado' and not faltou and email is not null and fim <= now()
+     order by email, fim desc
+  ),
+  devidas as (
+    select u.id, u.retorno_avisos
+      from ultimas u
+     where u.retorno_avisos < 3
+       and (u.fim at time zone 'America/Sao_Paulo')::date + 25 * (u.retorno_avisos + 1)
+           <= (now() at time zone 'America/Sao_Paulo')::date
+       and (u.retorno_avisado_em is null or u.retorno_avisado_em < now() - interval '24 days')
+       and not exists (select 1 from public.retorno_recusado r where r.email = u.email)
+       and not exists (select 1 from public.agendamentos f
+                        where f.status = 'confirmado' and f.fim > now()
+                          and (f.email = u.email or f.telefone = u.telefone))
+     order by u.fim
+     limit least(greatest(p_limite, 1), 50)
+  )
+  update public.agendamentos a
+     set retorno_avisos = a.retorno_avisos + 1, retorno_avisado_em = now()
+    from devidas d
+   where a.id = d.id and a.retorno_avisos = d.retorno_avisos
+  returning a.*;
+$$;
+
+-- Exclusão de conta: apaga o login, o cadastro e os aparelhos, cancela os
+-- horários futuros e tira nome, telefone, e-mail, pet e observação do
+-- histórico. Ficam só serviço, data e valor, para o financeiro não mudar.
+-- Devolve os horários futuros que foram liberados.
+create or replace function public.excluir_conta(p_user uuid)
+returns setof public.agendamentos
+language plpgsql volatile security definer set search_path = public
+as $$
+declare
+  v_email text;
+  v_ids   uuid[];
+begin
+  if exists (select 1 from public.admins where user_id = p_user) then
+    raise exception 'conta_da_loja' using errcode = '42501';
+  end if;
+  select lower(email) into v_email from auth.users where id = p_user;
+  if not found then raise exception 'conta_inexistente' using errcode = 'P0001'; end if;
+
+  with c as (
+    update public.agendamentos
+       set status = 'cancelado', cancelado_em = now()
+     where (cliente_id = p_user or email = v_email) and status = 'confirmado' and inicio > now()
+    returning id
+  ) select coalesce(array_agg(id), '{}') into v_ids from c;
+  insert into public.avisos (tipo, agendamento_id) select 'cancelado', unnest(v_ids);
+
+  update public.agendamentos
+     set nome_cliente = 'Conta excluída', nome_pet = 'Pet', telefone = '0000000000',
+         observacao = '', email = null, lembrete_em = null,
+         token_cancelamento = gen_random_uuid()
+   where cliente_id = p_user or email = v_email;
+
+  delete from public.retorno_recusado where email = v_email;
+  delete from auth.users where id = p_user;   -- leva junto clientes e aparelhos
+
+  return query select * from public.agendamentos where id = any (v_ids);
+end;
+$$;
+
+revoke all on function public.reservar_retornos(int) from public, anon, authenticated;
+revoke all on function public.excluir_conta(uuid)    from public, anon, authenticated;
+grant execute on function public.reservar_retornos(int) to service_role;
+grant execute on function public.excluir_conta(uuid)    to service_role;

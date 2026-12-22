@@ -3,8 +3,9 @@
 //    no painel com e-mail do cliente, ou um envio que falhou).
 // 2) Manda o lembrete 5 horas antes (ou às 20h da véspera, se cair de
 //    madrugada). O horário de cada lembrete é calculado no banco.
+// 3) Avisa o cliente de um cancelamento feito no painel, se o aviso na hora falhou.
 // No computador, rode com:  netlify functions:invoke lembretes
-import { supabase, avisarCliente } from '../lib/comum.mjs';
+import { supabase, avisarCliente, avisarCancelamentos } from '../lib/comum.mjs';
 
 const ENVIOS = [
   { tipo: 'confirmacao', coluna: 'confirmacao_enviada_em', filtro: '' },
@@ -39,6 +40,11 @@ export default async () => {
     }
     resultado[tipo] = `${enviados}/${pendentes.length}`;
   }
+
+  try {
+    const c = await avisarCancelamentos();
+    resultado.cancelamentos = `${c.avisados}/${c.total}`;
+  } catch (e) { console.error('Falha nos avisos de cancelamento', e.message); }
 
   console.log('Lembretes:', JSON.stringify(resultado));
   return new Response(JSON.stringify(resultado));

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Política de privacidade · LuLu Pets</title>
+  <meta name="description" content="Quais dados a LuLu Pets guarda, para quê e como apagar.">
+  <meta name="theme-color" content="#5B2BD0">
+  <link rel="icon" href="/img/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/icone-180.png">
+  <link rel="preload" href="/fontes/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fontes/rubik.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="manifest" href="/app.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LuLu Pets">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261221f">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="container topo__linha">
+      <a class="marca" href="/"><img src="/img/logo.svg" width="2480" height="1155" alt="LuLu Pets"></a>
+      <nav class="menu" aria-label="Principal">
+        <a href="/#servicos">Preços</a>
+        <a class="botao botao--primario botao--pequeno" href="/agendar/">Agendar</a>
+        <div class="conta-menu" data-conta><a href="/entrar/">Entrar</a></div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" class="agendar">
+    <div class="container texto-longo">
+      <h1>Política de privacidade</h1>
+      <p class="hero__texto">Vale para o site e para o aplicativo. Atualizada em 21 de dezembro de 2026.</p>
+      <div class="etapa">
+        <div class="mensagem mensagem--sucesso escondido" id="excluida" role="status">Sua conta foi excluída e seus dados pessoais foram apagados.</div>
+        <p>A LuLu Pets guarda só o necessário para marcar e lembrar os horários do seu pet. Não vendemos seus dados e não usamos anúncios nem ferramentas de rastreamento.</p>
+
+        <h2>O que guardamos</h2>
+        <ul>
+          <li><strong>Conta:</strong> seu e-mail e sua senha. A senha é guardada codificada, e nem a loja consegue ver.</li>
+          <li><strong>Cadastro:</strong> seu nome, WhatsApp e o nome do pet.</li>
+          <li><strong>Agendamentos:</strong> serviço, dia, horário, valor e a observação que você escrever.</li>
+          <li><strong>Notificações, se você ativar:</strong> um código que o navegador cria para o aviso chegar ao seu aparelho.</li>
+        </ul>
+        <p>O navegador também guarda, no seu aparelho, as informações que mantêm você na conta.</p>
+
+        <h2>Para que usamos</h2>
+        <ul>
+          <li>Marcar, confirmar, lembrar e cancelar horários.</li>
+          <li>Falar com você pelo WhatsApp sobre um agendamento.</li>
+          <li>Mandar um lembrete quando fizer 25 dias da última visita. São no máximo três seguidos, e você pode parar quando quiser.</li>
+          <li>Controlar os atendimentos e o caixa da loja.</li>
+        </ul>
+
+        <h2>Quem mais recebe</h2>
+        <p>Usamos empresas que fazem o site funcionar: Supabase (banco de dados e login), Netlify (hospedagem), Google (envio dos e-mails), jsDelivr (parte do código da página) e o serviço de notificações do seu navegador. Elas podem guardar ou processar os dados fora do Brasil, inclusive nos Estados Unidos.</p>
+
+        <h2>Por quanto tempo</h2>
+        <p>Enquanto você tiver a conta. Quando ela é excluída, apagamos seu nome, e-mail, WhatsApp, dados do pet e observações. Ficam só o serviço, a data e o valor de cada atendimento, sem ligação com você. E-mails já enviados continuam na caixa de quem recebeu.</p>
+
+        <h2 id="excluir">Como excluir sua conta</h2>
+        <ol>
+          <li>Entre em <a href="/conta/">Minha conta</a>, pelo site ou pelo aplicativo.</li>
+          <li>Em "Seus dados", toque em "Excluir minha conta".</li>
+          <li>Confirme em "Excluir para sempre". A exclusão é na hora.</li>
+        </ol>
+        <p>Não consegue entrar? <a data-whats="Olá! Quero excluir minha conta da LuLu Pets." href="#">Peça a exclusão pelo WhatsApp</a>.</p>
+
+        <h2>Seus direitos</h2>
+        <p>Pela Lei Geral de Proteção de Dados (LGPD), você pode ver, corrigir ou apagar seus dados e tirar dúvidas sobre o uso deles. Quase tudo dá para fazer em <a href="/conta/">Minha conta</a>. Para o resto, <a data-whats="Olá! Tenho uma dúvida sobre os meus dados." href="#">fale com a LuLu Pets</a>.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="rodape">
+    <div class="container rodape__linha">
+      <a class="marca" href="/"><img src="/img/logo-clara.svg" width="2480" height="1155" alt="LuLu Pets"></a>
+      <span>Banho e tosa · <span data-endereco>Barreiro, Contagem (MG)</span></span>
+      <span>© <span data-ano>2026</span> LuLu Pets</span>
+      <span class="rodape__links"><a href="/instalar/" class="so-site">Instalar aplicativo</a><a href="/privacidade/">Privacidade</a></span>
+      <span class="rodape__autor">Desenvolvido por Lorenzo Ferreira S. Simão</span>
+    </div>
+  </footer>
+
+  <script src="/js/config.js?v=20261221f"></script>
+  <script src="/js/comum.js?v=20261221f"></script>
+  <script src="/js/menu-conta.js?v=20261221f"></script>
+  <script src="/js/app.js?v=20261221f"></script>
+  <script>
+    if (new URLSearchParams(location.search).has('excluida')) document.getElementById('excluida').classList.remove('escondido');
+  </script>
+</body>
+</html>

@@ -11,7 +11,10 @@
   <link rel="apple-touch-icon" href="/img/icone-180.png">
   <link rel="preload" href="/fontes/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fontes/rubik.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/css/estilos.css?v=20261221e">
+  <link rel="manifest" href="/app.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="LuLu Pets">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261221f">
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -64,6 +67,14 @@
           <ul class="lista-ag" id="proximos"></ul>
         </section>
 
+        <section class="etapa" aria-labelledby="t-avisos">
+          <h2 id="t-avisos">Avisos</h2>
+          <div class="avisos escondido" id="avisos-aparelho"></div>
+          <label class="caixa-check"><input type="checkbox" id="lembrar">
+            <span><strong>Lembrar de marcar de novo</strong><br><span class="suave">Um e-mail quando fizer 25 dias da última visita.</span></span></label>
+          <div class="mensagem mensagem--erro" id="lembrar-erro" role="alert"></div>
+        </section>
+
         <section class="etapa" aria-labelledby="t-dados">
           <h2 id="t-dados">Seus dados</h2>
           <div class="perfil-resumo">
@@ -74,7 +85,10 @@
             </div>
             <button class="botao botao--secundario botao--pequeno" type="button" id="editar">Editar</button>
           </div>
-          <button class="botao botao--discreto" type="button" id="sair">Sair da conta</button>
+          <div class="conta__fim">
+            <button class="botao botao--discreto" type="button" id="sair">Sair da conta</button>
+            <button class="botao botao--discreto conta__excluir" type="button" id="excluir">Excluir minha conta</button>
+          </div>
         </section>
 
         <section class="etapa escondido" id="caixa-historico" aria-labelledby="t-historico">
@@ -85,9 +99,22 @@
     </div>
   </main>
 
-  <script src="/js/config.js?v=20261221e"></script>
-  <script src="/js/comum.js?v=20261221e"></script>
-  <script src="/js/menu-conta.js?v=20261221e"></script>
-  <script type="module" src="/js/conta.js?v=20261221e"></script>
+  <!-- Janela: excluir conta -->
+  <dialog class="janela" id="janela-excluir" aria-labelledby="t-excluir">
+    <h2 id="t-excluir" style="font-size:1.75rem">Excluir sua conta?</h2>
+    <p>Isso apaga seu login, nome, WhatsApp, e-mail e os dados do seu pet. Os horários que você tem marcados são cancelados.</p>
+    <p>A loja guarda só o serviço, a data e o valor dos atendimentos, sem o seu nome. Não dá para desfazer.</p>
+    <div class="mensagem mensagem--erro" id="ex-erro" role="alert"></div>
+    <div class="hero__acoes" style="margin-top:var(--e5)">
+      <button class="botao botao--secundario" type="button" id="ex-nao" autofocus>Manter minha conta</button>
+      <button class="botao botao--secundario botao--perigo" type="button" id="ex-sim">Excluir para sempre</button>
+    </div>
+  </dialog>
+
+  <script src="/js/config.js?v=20261221f"></script>
+  <script src="/js/comum.js?v=20261221f"></script>
+  <script src="/js/menu-conta.js?v=20261221f"></script>
+  <script src="/js/app.js?v=20261221f"></script>
+  <script type="module" src="/js/conta.js?v=20261221f"></script>
 </body>
 </html>
