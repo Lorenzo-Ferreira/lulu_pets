@@ -1,7 +1,7 @@
 // POST /api/agendar — cria um agendamento vindo do site.
 // Precisa estar logado: nome e WhatsApp vêm do cadastro do cliente e a
 // confirmação vai para o e-mail da conta.
-import { supabase, json, erro, avisarDona, avisarCliente, usuarioLogado } from '../lib/comum.mjs';
+import { supabase, json, erro, avisarDona, avisarCliente, usuarioLogado, PAGAMENTOS } from '../lib/comum.mjs';
 
 const MENSAGENS = {
   horario_indisponivel: 'Esse horário acabou de ser ocupado. Escolha outro, por favor.',
@@ -28,6 +28,10 @@ export default async (req) => {
   if (d.adicional && !/^[a-z_]{2,40}$/.test(d.adicional)) return erro('Adicional inválido.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.data || '')) return erro('Escolha um dia.');
   if (!/^\d{2}:\d{2}$/.test(d.hora || '')) return erro('Escolha um horário.');
+  // Página aberta desde antes desta opção existir não manda o pagamento.
+  if (!Object.hasOwn(PAGAMENTOS, String(d.pagamento))) {
+    return erro('Escolha a forma de pagamento. Se a opção não aparecer, atualize a página.');
+  }
   if (pet.length < 1 || pet.length > 60) return erro('Informe o nome do pet.');
 
   try {
@@ -48,6 +52,7 @@ export default async (req) => {
         p_origem: 'site',
         p_email: usuario.email,
         p_cliente: usuario.id,
+        p_pagamento: d.pagamento,
       },
     });
 
@@ -64,6 +69,7 @@ export default async (req) => {
       inicio: ag.inicio,
       servico: ag.adicional_nome ? `${ag.servico_nome} + ${ag.adicional_nome}` : ag.servico_nome,
       preco_total: ag.preco_total,
+      pagamento: ag.forma_pagamento,
       nome_pet: ag.nome_pet,
       email: ag.email,
       token: ag.token_cancelamento,

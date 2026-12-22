@@ -1,10 +1,10 @@
 // Página /agendar: passo a passo para marcar um horário.
 // Precisa estar logado: nome, WhatsApp e e-mail vêm da conta do cliente.
-import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=20261221f';
+import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=20261222a';
 
 (async function () {
   const $ = (s) => document.querySelector(s);
-  const estado = { especie: null, servico: null, adicional: null, data: null, hora: null };
+  const estado = { especie: null, servico: null, adicional: null, data: null, hora: null, pagamento: null };
   let cat, conta;
 
   const erroGeral = $('#erro-geral');
@@ -148,6 +148,7 @@ import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=2
 
   async function carregarHoras() {
     habilitar('#etapa-dados', false);
+    habilitar('#etapa-pagamento', false);
     if (!estado.servico || !estado.data) { habilitar('#etapa-hora', false); desenharHoras(); return; }
     habilitar('#etapa-hora', true);
     desenharHoras('<p class="carregando">Buscando horários livres...</p>');
@@ -169,12 +170,26 @@ import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=2
         r.addEventListener('change', () => {
           estado.hora = r.value;
           habilitar('#etapa-dados', true);
+          habilitar('#etapa-pagamento', true);
           resumo();
         }));
     } catch (e) {
       if (meu === pedido) desenharHoras(`<p class="vazio">${util.esc(e.message)}</p>`);
     }
   }
+
+  // ---------- 6. Pagamento ----------
+  const ICONES = { credito: 'cartao', debito: 'cartao', dinheiro: 'dinheiro', pix: 'qr' };
+  $('#lista-pagamento').innerHTML = Object.entries(util.PAGAMENTOS).map(([id, nome]) =>
+    `<label class="chip"><input type="radio" name="pagamento" value="${id}">
+      <span><svg class="icone" aria-hidden="true"><use href="/img/icones.svg?v=2#${ICONES[id]}"/></svg>${nome}</span></label>`).join('');
+  document.querySelectorAll('input[name="pagamento"]').forEach((r) =>
+    r.addEventListener('change', () => {
+      estado.pagamento = r.value;
+      erroForm.textContent = '';
+      $('#caixa-pix').innerHTML = r.value === 'pix' ? util.caixaPix(cat.chave_pix) : '';
+      resumo();
+    }));
 
   // ---------- Resumo ----------
   function resumo() {
@@ -184,10 +199,11 @@ import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=2
     $('#r-duracao').textContent = s ? `cerca de ${util.duracao(s.duracao_min + (a?.duracao_min || 0))}` : '—';
     $('#r-quando').textContent = estado.data
       ? `${util.dataLonga(estado.data)}${estado.hora ? ', às ' + estado.hora : ''}` : '—';
+    $('#r-pagamento').textContent = util.PAGAMENTOS[estado.pagamento] || '—';
     $('#r-total').textContent = s ? util.reais(Number(s.preco) + Number(a?.preco || 0)) : '—';
   }
 
-  // ---------- 5. Enviar ----------
+  // ---------- Enviar ----------
   const form = $('#form');
   const erroForm = $('#erro-form');
   form.addEventListener('submit', async (ev) => {
@@ -201,6 +217,7 @@ import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=2
     if (!estado.data) falta.push('o dia');
     if (!estado.hora) falta.push('o horário');
     if (!pet.value.trim()) { falta.push('o nome do pet'); pet.setAttribute('aria-invalid', 'true'); }
+    if (!estado.pagamento) falta.push('a forma de pagamento');
     if (falta.length) {
       erroForm.textContent = `Falta preencher: ${falta.join(', ')}.`;
       form.querySelector('[aria-invalid="true"]')?.focus();
@@ -216,7 +233,7 @@ import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=2
         body: JSON.stringify({
           servico: estado.servico, adicional: estado.adicional,
           data: estado.data, hora: estado.hora,
-          pet: pet.value,
+          pet: pet.value, pagamento: estado.pagamento,
           observacao: $('#observacao').value, site: $('#site').value,
         }),
       });
@@ -238,10 +255,12 @@ import { configurado, sessaoAtual, apiLogado, linkEntrar } from './sessao.js?v=2
       <dt>Serviço</dt><dd>${util.esc(r.servico)}</dd>
       <dt>Quando</dt><dd>${util.esc(quando)}</dd>
       <dt>Valor</dt><dd>${util.reais(r.preco_total)}</dd>
+      <dt>Pagamento</dt><dd>${util.PAGAMENTOS[r.pagamento]}</dd>
       <dt>Onde</dt><dd>${util.esc(window.LULU.endereco)}</dd>`;
+    $('#ok-pix').innerHTML = r.pagamento === 'pix' ? util.caixaPix(cat.chave_pix) : '';
     $('#ok-email').textContent = r.email;
     $('#ok-whats').href = util.linkWhats(
-      `Olá! Agendei pelo site: ${r.servico} para o ${r.nome_pet}, ${quando}.`);
+      `Olá! Agendei pelo site: ${r.servico} para o ${r.nome_pet}, ${quando}. Pagamento: ${util.PAGAMENTOS[r.pagamento]}.`);
     $('#tela-form').classList.add('escondido');
     const ok = $('#tela-ok');
     ok.classList.remove('escondido');

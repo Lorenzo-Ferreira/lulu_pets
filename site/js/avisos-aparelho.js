@@ -1,5 +1,5 @@
 // Cartão "Avisos no celular", na conta do cliente e no painel da dona.
-import { apiLogado } from './sessao.js?v=20261221f';
+import { apiLogado } from './sessao.js?v=20261222a';
 
 const CHAVE = 'lulu-avisos'; // lembra que a pessoa ligou os avisos neste aparelho
 const lembrar = (sim) => { try { if (sim) localStorage.setItem(CHAVE, '1'); else localStorage.removeItem(CHAVE); } catch { /* sem localStorage */ } };

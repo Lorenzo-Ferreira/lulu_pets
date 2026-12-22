@@ -124,6 +124,13 @@ alter table public.agendamentos add column if not exists email text
 alter table public.agendamentos add column if not exists lembrete_em            timestamptz; -- quando mandar o lembrete
 alter table public.agendamentos add column if not exists lembrete_enviado_em    timestamptz;
 alter table public.agendamentos add column if not exists confirmacao_enviada_em timestamptz;
+-- Como o cliente vai pagar, na loja (22/12/2026). É só um registro: nada é
+-- cobrado pelo site. Vazio = agendamento antigo ou feito pelo painel sem informar.
+alter table public.agendamentos add column if not exists forma_pagamento text
+  check (forma_pagamento in ('credito','debito','dinheiro','pix'));
+-- Chave Pix mostrada ao cliente. A dona troca no painel, em Preços.
+alter table public.configuracoes add column if not exists chave_pix text not null default '(31) 92007-7134'
+  check (char_length(chave_pix) <= 100);
 create index if not exists agendamentos_cliente_idx on public.agendamentos (cliente_id, inicio desc);
 create index if not exists agendamentos_lembrete_idx on public.agendamentos (lembrete_em)
   where status = 'confirmado' and lembrete_enviado_em is null;
@@ -257,8 +264,10 @@ as $$
     from (select (p_inicio - interval '5 hours') at time zone 'America/Sao_Paulo' as l) t;
 $$;
 
--- Versão antiga (sem e-mail), substituída pela de baixo.
+-- Versões antigas, substituídas pela de baixo. A primeira não tinha e-mail.
 drop function if exists public.criar_agendamento(text, date, time, text, text, text, text, text, text);
+-- Versão sem forma de pagamento.
+drop function if exists public.criar_agendamento(text, date, time, text, text, text, text, text, text, text, uuid);
 
 -- Cria um agendamento. Usada pelo site (via função do Netlify) e pelo painel.
 create or replace function public.criar_agendamento(
@@ -272,7 +281,8 @@ create or replace function public.criar_agendamento(
   p_observacao text default '',
   p_origem     text default 'site',
   p_email      text default null,
-  p_cliente    uuid default null
+  p_cliente    uuid default null,
+  p_pagamento  text default null
 )
 returns public.agendamentos
 language plpgsql volatile security definer set search_path = public
@@ -323,7 +333,7 @@ begin
     insert into public.agendamentos
       (servico_id, adicional_id, servico_nome, adicional_nome, preco_total,
        nome_cliente, nome_pet, telefone, observacao, inicio, fim, origem,
-       email, cliente_id, lembrete_em)
+       email, cliente_id, lembrete_em, forma_pagamento)
     values
       (v_s.id, v_a.id,
        (case v_s.especie when 'cao' then 'Cão' else 'Gato' end) || ' · ' || v_s.nome,
@@ -333,7 +343,7 @@ begin
        v_ini,
        v_ini + make_interval(mins => v_s.duracao_min + coalesce(v_a.duracao_min, 0)),
        p_origem,
-       v_email, p_cliente, v_lembrete)
+       v_email, p_cliente, v_lembrete, nullif(p_pagamento, ''))
     returning * into v_row;
   exception when exclusion_violation then
     raise exception 'horario_indisponivel' using errcode = 'P0001';
@@ -435,11 +445,11 @@ revoke update on public.agendamentos from authenticated;
 grant  update (observacao) on public.agendamentos to authenticated;
 
 revoke all on function public.horarios_livres(text, date, text)       from public, anon;
-revoke all on function public.criar_agendamento(text, date, time, text, text, text, text, text, text, text, uuid) from public, anon;
+revoke all on function public.criar_agendamento(text, date, time, text, text, text, text, text, text, text, uuid, text) from public, anon;
 revoke all on function public.cancelar_por_token(uuid)                  from public, anon, authenticated;
 revoke all on function public.cancelar_pelo_painel(uuid)                from public, anon;
 grant execute on function public.horarios_livres(text, date, text)       to authenticated, service_role;
-grant execute on function public.criar_agendamento(text, date, time, text, text, text, text, text, text, text, uuid) to authenticated, service_role;
+grant execute on function public.criar_agendamento(text, date, time, text, text, text, text, text, text, text, uuid, text) to authenticated, service_role;
 grant execute on function public.cancelar_por_token(uuid)                  to service_role;
 grant execute on function public.cancelar_pelo_painel(uuid)                to authenticated;
 

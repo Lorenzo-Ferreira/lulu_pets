@@ -56,6 +56,21 @@ export async function usuarioLogado(req) {
   }
 }
 
+// Mantenha igual a util.PAGAMENTOS em site/js/comum.js.
+export const PAGAMENTOS = { credito: 'Crédito', debito: 'Débito', dinheiro: 'Dinheiro', pix: 'Pix' };
+
+// Chave Pix da loja (a dona troca no painel). Se o banco falhar, devolve
+// vazio: um e-mail sem a chave é melhor do que nenhum e-mail.
+export async function chavePix() {
+  try {
+    const [c] = await supabase('configuracoes?select=chave_pix&id=eq.1');
+    return c?.chave_pix || '';
+  } catch (e) {
+    console.error('Falha ao buscar a chave Pix', e.message);
+    return '';
+  }
+}
+
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -105,6 +120,7 @@ function emailParaDona(tipo, titulo, ag, data, hora) {
     ${linhas([
       ['Serviço', esc(servicoDe(ag))],
       ['Valor', esc(reais(ag.preco_total))],
+      ['Pagamento', esc(PAGAMENTOS[ag.forma_pagamento])],
       ['Pet', esc(ag.nome_pet)],
       ['Tutor', esc(ag.nome_cliente)],
       ['WhatsApp', `<a href="${wa}">${esc(telefoneBonito(tel))}</a>`],
@@ -141,6 +157,7 @@ export async function avisarCliente(tipo, ag) {
   const titulo = t.titulo(ag);
   const abertura = t.abertura(ag, String(ag.nome_cliente).split(' ')[0]);
   const cancelado = tipo === 'cancelado';
+  const chave = !cancelado && ag.forma_pagamento === 'pix' ? await chavePix() : '';
 
   const html = moldura(esc(titulo), t.cor, `
     <p style="margin:0 0 16px">${esc(abertura)}</p>
@@ -148,6 +165,8 @@ export async function avisarCliente(tipo, ag) {
     ${linhas([
       ['Serviço', esc(servicoDe(ag))],
       ['Valor', cancelado ? '' : esc(reais(ag.preco_total))],
+      ['Pagamento', cancelado ? '' : esc(PAGAMENTOS[ag.forma_pagamento])],
+      ['Chave Pix', esc(chave)],
       ['Onde', cancelado ? '' : esc(LOJA.endereco)],
     ])}
     ${cancelado ? `

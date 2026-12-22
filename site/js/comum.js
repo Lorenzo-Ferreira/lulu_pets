@@ -28,6 +28,19 @@
     },
     esc: (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]),
+    // Formas de pagamento: o código que vai para o banco e o nome na tela.
+    // Mantenha igual a PAGAMENTOS em netlify/lib/comum.mjs.
+    PAGAMENTOS: { credito: 'Crédito', debito: 'Débito', dinheiro: 'Dinheiro', pix: 'Pix' },
+    // Caixa com a chave Pix e o botão de copiar.
+    caixaPix(chave) {
+      if (!chave) return '<p class="pix">A LuLu Pets passa a chave Pix na hora de pagar.</p>';
+      // Chave de telefone, ex.: (31) 91234-5678: os bancos esperam +55 e só números.
+      const copia = chave.startsWith('(') ? `+55${chave.replace(/\D/g, '')}` : chave;
+      return `<div class="pix">
+        <div><small>Chave Pix da LuLu Pets</small><strong>${util.esc(chave)}</strong></div>
+        <button class="botao botao--secundario botao--pequeno" type="button" data-copiar="${util.esc(copia)}" aria-live="polite">Copiar chave</button>
+      </div>`;
+    },
     // Lembra neste aparelho que quem entrou é a dona, só para o menu mostrar
     // "Painel". Não dá acesso a nada: quem decide isso é o banco.
     lembrarDona(sim) {
@@ -43,6 +56,14 @@
       return dados;
     },
   };
+
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-copiar]');
+    if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = 'Copiada!'; }
+    catch { b.textContent = 'Não deu para copiar'; }
+    setTimeout(() => { b.textContent = 'Copiar chave'; }, 2500);
+  });
 
   // Preenche links de WhatsApp, Instagram e endereço marcados no HTML.
   document.addEventListener('DOMContentLoaded', () => {

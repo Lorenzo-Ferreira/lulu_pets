@@ -13,7 +13,7 @@
   <link rel="manifest" href="/app.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="LuLu Pets">
-  <link rel="stylesheet" href="/css/estilos.css?v=20261221f">
+  <link rel="stylesheet" href="/css/estilos.css?v=20261222a">
 </head>
 <body>
   <header class="topo">
@@ -198,6 +198,15 @@
         </div>
         <p style="color:var(--texto-suave);font-size:.875rem;margin:var(--e3) 0 0">Duração em minutos: 1h = 60, 1h30 = 90, 2h = 120, 2h30 = 150.</p>
 
+        <form class="etapa" id="form-pix" style="margin-top:var(--e6)">
+          <h3 style="margin-top:0">Chave Pix</h3>
+          <div class="campo"><label for="pix-chave">Chave que o cliente vê ao escolher Pix</label>
+            <input type="text" id="pix-chave" maxlength="100" autocomplete="off" aria-describedby="pix-dica">
+            <p class="dica" id="pix-dica">Se for telefone, escreva com o DDD entre parênteses. Ex.: (31) 91234-5678.</p></div>
+          <div class="mensagem" id="msg-pix" role="status"></div>
+          <button class="botao botao--primario" type="submit">Salvar chave</button>
+        </form>
+
         <form class="etapa" id="form-servico" style="margin-top:var(--e6)" novalidate>
           <h3 style="margin-top:0">Adicionar serviço</h3>
           <p style="color:var(--texto-suave);margin-top:0">Ele aparece no site e no agendamento assim que você salvar.</p>
@@ -235,6 +244,8 @@
       </div>
       <div class="campo"><label for="n-tel">WhatsApp com DDD</label><input type="tel" id="n-tel" inputmode="tel" required></div>
       <div class="campo"><label for="n-email">E-mail do cliente <span style="font-weight:600;color:var(--texto-suave)">(opcional)</span></label><input type="email" id="n-email" maxlength="120" autocomplete="off" aria-describedby="n-email-dica"><p class="dica" id="n-email-dica">Se preencher, o cliente recebe a confirmação e o lembrete por e-mail.</p></div>
+      <div class="campo"><label for="n-pagamento">Forma de pagamento</label><select id="n-pagamento">
+        <option value="">Não informada</option><option value="credito">Crédito</option><option value="debito">Débito</option><option value="dinheiro">Dinheiro</option><option value="pix">Pix</option></select></div>
       <div class="campo"><label for="n-obs">Observação</label><input type="text" id="n-obs" maxlength="500"></div>
       <div class="mensagem mensagem--erro" id="n-erro" role="alert"></div>
       <div class="hero__acoes" style="margin-top:0">
@@ -262,10 +273,10 @@
     </form>
   </dialog>
 
-  <script src="/js/config.js?v=20261221f"></script>
-  <script src="/js/comum.js?v=20261221f"></script>
-  <script src="/js/menu-conta.js?v=20261221f"></script>
-  <script src="/js/app.js?v=20261221f"></script>
-  <script type="module" src="/js/painel.js?v=20261221f"></script>
+  <script src="/js/config.js?v=20261222a"></script>
+  <script src="/js/comum.js?v=20261222a"></script>
+  <script src="/js/menu-conta.js?v=20261222a"></script>
+  <script src="/js/app.js?v=20261222a"></script>
+  <script type="module" src="/js/painel.js?v=20261222a"></script>
 </body>
 </html>

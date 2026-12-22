@@ -4,7 +4,7 @@
 // POST {cancelar: id}          cancela um agendamento da própria pessoa
 // POST {lembrar: true|false}   liga ou desliga o lembrete de 25 dias
 // DELETE {confirmar: 'EXCLUIR'}  apaga a conta e os dados pessoais
-import { supabase, json, erro, avisarDona, usuarioLogado } from '../lib/comum.mjs';
+import { supabase, json, erro, avisarDona, usuarioLogado, chavePix } from '../lib/comum.mjs';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SEM_CACHE = { 'Cache-Control': 'no-store' };
@@ -19,11 +19,11 @@ export default async (req) => {
     if (req.method === 'GET') {
       const [perfil] = await supabase(`clientes?select=nome,telefone,nome_pet&user_id=eq.${eu}`);
       const agendamentos = await supabase(
-        `agendamentos?select=id,servico_nome,adicional_nome,preco_total,nome_pet,inicio,status` +
+        `agendamentos?select=id,servico_nome,adicional_nome,preco_total,nome_pet,inicio,status,forma_pagamento` +
         `&cliente_id=eq.${eu}&order=inicio.desc&limit=30`,
       );
       const recusou = await supabase(`retorno_recusado?select=email&email=eq.${encodeURIComponent(email)}`);
-      return json({ email: usuario.email, lembrar: !recusou.length, perfil: perfil || null, agendamentos }, 200, SEM_CACHE);
+      return json({ email: usuario.email, lembrar: !recusou.length, perfil: perfil || null, agendamentos, chave_pix: await chavePix() }, 200, SEM_CACHE);
     }
 
     let d;

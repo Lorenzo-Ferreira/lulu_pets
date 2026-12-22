@@ -1,6 +1,6 @@
 // Página /conta: cadastro do cliente e seus agendamentos.
-import { sb, configurado, sessaoAtual, apiLogado, destino, linkEntrar } from './sessao.js?v=20261221f';
-import { montarAvisos } from './avisos-aparelho.js?v=20261221f';
+import { sb, configurado, sessaoAtual, apiLogado, destino, linkEntrar } from './sessao.js?v=20261222a';
+import { montarAvisos } from './avisos-aparelho.js?v=20261222a';
 
 const $ = (s) => document.querySelector(s);
 const mostrar = (el, sim = true) => el.classList.toggle('escondido', !sim);
@@ -101,7 +101,8 @@ function itemAgendamento(a, futuro) {
   return `<li class="${futuro ? '' : 'passado'}">
     <div>
       <p class="quando">${util.esc(quando)}${status}</p>
-      <p class="det">${util.esc(a.nome_pet)} · ${util.esc(servico)} · ${util.reais(a.preco_total)}</p>
+      <p class="det">${util.esc(a.nome_pet)} · ${util.esc(servico)} · ${util.reais(a.preco_total)}${a.forma_pagamento ? ` · ${util.PAGAMENTOS[a.forma_pagamento]}` : ''}</p>
+      ${futuro && a.forma_pagamento === 'pix' ? util.caixaPix(conta.chave_pix) : ''}
     </div>
     ${futuro ? `<button class="botao botao--secundario botao--pequeno botao--perigo" type="button" data-cancelar="${a.id}">Cancelar</button>` : ''}
   </li>`;

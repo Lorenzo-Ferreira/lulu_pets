@@ -1,9 +1,9 @@
 // Painel da dona: agenda, avisos, horários e preços.
 // Fala direto com o Supabase usando o login dela; as regras de quem pode
 // ver e mudar o quê estão no banco (supabase/schema.sql).
-import { iniciarFinanceiro } from './financeiro.js?v=20261221f';
-import { sb, apiLogado } from './sessao.js?v=20261221f';
-import { montarAvisos } from './avisos-aparelho.js?v=20261221f';
+import { iniciarFinanceiro } from './financeiro.js?v=20261222a';
+import { sb, apiLogado } from './sessao.js?v=20261222a';
+import { montarAvisos } from './avisos-aparelho.js?v=20261222a';
 
 const L = window.LULU;
 const $ = (s) => document.querySelector(s);
@@ -90,7 +90,7 @@ function trocarAba(aba) {
   aba.focus();
   if (aba.id === 'aba-financeiro') financeiro.abrir();
   if (aba.id === 'aba-horarios') carregarHorarios();
-  if (aba.id === 'aba-precos') desenharPrecos();
+  if (aba.id === 'aba-precos') { desenharPrecos(); carregarPix(); }
   if (aba.id === 'aba-avisos') carregarAvisos();
 }
 abas.forEach((a, i) => {
@@ -134,6 +134,7 @@ async function abrirDia(iso, silencioso = false) {
           <div class="ag__pet">${util.esc(a.nome_pet)}</div>
           <p class="ag__info">${util.esc(a.servico_nome)}${a.adicional_nome ? ' + ' + util.esc(a.adicional_nome) : ''}</p>
           <p class="ag__info">${util.esc(a.nome_cliente)} · <a href="https://wa.me/${tel}" target="_blank" rel="noopener">${util.esc(formatarTel(a.telefone))}</a></p>
+          ${a.forma_pagamento ? `<p class="ag__info">Pagamento: <strong>${util.PAGAMENTOS[a.forma_pagamento]}</strong></p>` : ''}
           ${a.observacao ? `<div class="ag__obs">${util.esc(a.observacao)}</div>` : ''}
         </div>
         <div class="ag__lado">
@@ -260,6 +261,7 @@ $('#form-novo').addEventListener('submit', async (e) => {
     p_telefone: $('#n-tel').value.replace(/\D/g, ''),
     p_adicional: extra, p_observacao: $('#n-obs').value, p_origem: 'painel',
     p_email: $('#n-email').value.trim() || null,
+    p_pagamento: $('#n-pagamento').value || null,
   });
   $('#n-salvar').disabled = false;
   if (error) { $('#n-erro').textContent = traduz(error); return; }
@@ -415,6 +417,17 @@ $('#linhas-precos').addEventListener('click', async (e) => {
   const { error } = await sb.from(tr.dataset.tabela).update(dados).eq('id', tr.dataset.id);
   avisar($('#msg-precos'), error ? traduz(error) : `${dados.nome}: salvo.`, !error);
   if (!error) await carregarCatalogo();
+});
+
+// Chave Pix que o cliente vê ao escolher pagar com Pix.
+async function carregarPix() {
+  const { data } = await sb.from('configuracoes').select('chave_pix').eq('id', 1).single();
+  if (data) $('#pix-chave').value = data.chave_pix;
+}
+$('#form-pix').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const { error } = await sb.from('configuracoes').update({ chave_pix: $('#pix-chave').value.trim() }).eq('id', 1);
+  avisar($('#msg-pix'), error ? traduz(error) : 'Chave Pix salva. Já aparece no site (pode levar até 1 minuto).', !error);
 });
 
 // Novo serviço: o código (id) é criado a partir da espécie e do nome,

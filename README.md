@@ -79,8 +79,9 @@ continuam no site.
 - **Minha conta** (`/conta/`): no primeiro acesso o cliente preenche nome,
   WhatsApp e nome do pet. Depois vê e cancela os próprios horários.
 - **Agendar** (`/agendar/`): precisa estar logado. O cliente escolhe cão ou gato,
-  o serviço, o dia e um horário livre. Fica confirmado na hora. Este é o link
-  para mandar no WhatsApp.
+  o serviço, o dia, um horário livre e a forma de pagamento (crédito, débito,
+  dinheiro ou Pix, com a chave para copiar). É só um registro: o site não cobra
+  nada. Fica confirmado na hora. Este é o link para mandar no WhatsApp.
 - **E-mails para o cliente**: confirmação logo ao agendar e lembrete 5 horas
   antes. Se o lembrete cair entre 21h e 7h, ele sai às 20h da véspera. Quem
   agenda com menos de 5 horas de antecedência recebe só a confirmação.
@@ -296,15 +297,16 @@ O banco de um projeto que já existia recebe as novidades rodando de novo o
 ## Editar depois
 
 - **Preços, serviços, horário de funcionamento e folgas**: pelo painel, sem mexer em código.
+- **Chave Pix**: painel, aba Preços, "Chave Pix".
 - **Textos do site**: `site/index.html`.
 - **Textos dos e-mails e notificações**: `netlify/lib/comum.mjs` (avisarDona,
   avisarCliente e avisarRetorno).
 - **Passos de instalação**: começo de `site/js/app.js` (e este README).
 - **Os 25 dias**: função `reservar_retornos` em `supabase/schema.sql`. Se mudar o
   número, mude também os textos em `comum.mjs`, `conta/` e `privacidade/`.
-- **Depois de mudar CSS ou JavaScript**: suba a versão (`?v=20261221f`) em todos os
+- **Depois de mudar CSS ou JavaScript**: suba a versão (`?v=20261222a`) em todos os
   arquivos de `site/`, incluindo `js/menu-conta.js` e `sw.js`, com localizar e
-  substituir por `20261221f`. Sem isso, o navegador pode mostrar a versão antiga.
+  substituir por `20261222a`. Sem isso, o navegador pode mostrar a versão antiga.
 - **Endereço e WhatsApp nos e-mails**: `netlify/lib/email.mjs` (bloco LOJA),
   além de `site/js/config.js`.
 - **Cores e fontes**: bloco `:root` em `site/css/estilos.css` (e anote no `DESIGN.md`).
